@@ -1,0 +1,110 @@
+server:
+  port: ${PORT:8080}
+  # long-lived SSE streams
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: zdravje
+  datasource:
+    # local: docker compose up -d db  |  Render/Supabase: set DATABASE_URL (jdbc:postgresql://...), DATABASE_USER, DATABASE_PASSWORD
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/zdravje}
+    username: ${DATABASE_USER:zdravje}
+    password: ${DATABASE_PASSWORD:zdravje}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+  mvc:
+    async:
+      request-timeout: -1
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  admin-token: ${ADMIN_TOKEN:dev-admin}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  telemetry:
+    tick-seconds: ${CGM_TICK_SECONDS:5}      # one reading per tick = 5 simulated minutes
+  chat:
+    retrieval-k: 6
+    max-history-turns: 6
+
+# ---------------------------------------------------------------------------
+# Model layer: named providers + per-task routes. Everything is overridable by env:
+#   AI_ROUTES_CHAT=claude   AI_FALLBACKCHAIN=claude,qwen   CLAUDE_MODEL=claude-sonnet-5-5
+# Routes can also be switched at runtime: PUT /api/admin/routes (X-Admin-Token).
+# A provider without base-url/api-key is "not configured" and is skipped.
+# ---------------------------------------------------------------------------
+ai:
+  timeout-seconds: ${AI_TIMEOUT_SECONDS:25}
+  providers:
+    qwen:
+      type: openai-compatible
+      base-url: ${VEZILKA_QWEN_URL:${VEZILKA_LLM_URL:}}
+      api-key: ${VEZILKA_QWEN_KEY:${VEZILKA_API_KEY:}}
+      model: ${VEZILKA_QWEN_MODEL:Qwen/Qwen3.8-27B-FP8}
+      extra-body: '{"chat_template_kwargs":{"enable_thinking":false}}'
+    gemma:
+      type: openai-compatible
+      base-url: ${VEZILKA_GEMMA_URL:${VEZILKA_LLM_URL:}}
+      api-key: ${VEZILKA_GEMMA_KEY:${VEZILKA_API_KEY:}}
+      model: ${VEZILKA_GEMMA_MODEL:google/gemma-4-31B-it}
+    claude:
+      type: anthropic
+      api-key: ${ANTHROPIC_API_KEY:}
+      model: ${CLAUDE_MODEL:claude-opus-5-5}
+      effort: ${CLAUDE_EFFORT:low}
+    openai-compat:            # spare slot: OpenRouter / OpenAI / Ollama / anything OpenAI-compatible
+      type: openai-compatible
+      base-url: ${OPENAI_COMPAT_URL:}
+      api-key: ${OPENAI_COMPAT_KEY:}
+      model: ${OPENAI_COMPAT_MODEL:}
+  routes:
+    chat: ${AI_ROUTE_CHAT:qwen}
+    baseline: ${AI_ROUTE_BASELINE:qwen}
+    intent: ${AI_ROUTE_INTENT:qwen}
+    brief: ${AI_ROUTE_BRIEF:qwen}
+    insight: ${AI_ROUTE_INSIGHT:qwen}
+    ocr: ${AI_ROUTE_OCR:vezilka-ocr}
+  fallback-chain: ${AI_FALLBACK_CHAIN:qwen,gemma,claude,openai-compat,scripted}
+  embeddings:
+    type: openai-compatible   # POST {base}/embeddings
+    base-url: ${VEZILKA_EMBED_URL:}
+    api-key: ${VEZILKA_EMBED_KEY:${VEZILKA_API_KEY:}}
+    model: ${VEZILKA_EMBED_MODEL:Qwen/Qwen3-Embedding-0.6B}
+    query-instruction: 'Instruct: Given a patient question in Macedonian, retrieve relevant passages from their medical records\nQuery: '
+  stt:
+    type: openai-compatible   # POST {base}/audio/transcriptions (multipart)
+    base-url: ${VEZILKA_STT_URL:}
+    api-key: ${VEZILKA_STT_KEY:${VEZILKA_API_KEY:}}
+    model: ${VEZILKA_STT_MODEL:vezilka-ai/vezilka-whisper-large-v3-turbo-mk-lora}
+    language: mk
+  tts:
+    type: openai-compatible   # POST {base}/audio/speech
+    base-url: ${VEZILKA_TTS_URL:}
+    api-key: ${VEZILKA_TTS_KEY:${VEZILKA_API_KEY:}}
+    model: ${VEZILKA_TTS_MODEL:k2-fsa/OmniVoice}
+    voice: ${VEZILKA_TTS_VOICE:default}
+  ocr:
+    vezilka-ocr:
+      type: openai-compatible-vision   # chat/completions with an image_url part
+      base-url: ${VEZILKA_OCR_URL:}
+      api-key: ${VEZILKA_OCR_KEY:${VEZILKA_API_KEY:}}
+      model: ${VEZILKA_OCR_MODEL:dots-studio/dots.mocr}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    mk.ajhak.zdravje: INFO

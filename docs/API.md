@@ -1,0 +1,170 @@
+# API contract (backend ⇄ frontend)
+
+Single source of truth. Base path `/api`. JSON uses camelCase. Timestamps are ISO-8601 with offset
+(`2026-12-11T10:15:00+01:00`). All user-facing strings are Macedonian. Java records for every type live in
+`backend/src/main/java/mk/ajhak/zdravje/api/` — change both together.
+
+Frontend base URL: `import.meta.env.VITE_API_BASE` (e.g. `https://zdravje-api.onrender.com`), empty = same origin
+(Vite dev proxy forwards `/api` to `http://localhost:8080`). CORS is open for the configured frontend origin.
+
+## Types
+
+```ts
+type FactKind = "diagnosis" | "surgery" | "allergy" | "therapy" | "limit" | "device";
+interface Fact { id: string; kind: FactKind; label: string; detail: string; code?: string|null; since?: string|null;
+  sourceDocId?: string|null; excludes: string[]; excludeTerms: string[]; ingredientId?: string|null;
+  classId?: string|null; dose?: string|null; schedule?: string|null; }
+interface Lab { code: string; name: string; value: number; unit: string; refRange: string;
+  flag: "low"|"normal"|"high"; date: string; sourceDocId: string; }
+interface PatientProfile { id: string; fullName: string; sex: string; dateOfBirth: string; age: number; city: string;
+  heightCm: number; primaryDoctor: { name: string; practice: string; phone: string };
+  facts: Fact[]; labs: Lab[]; limits: Record<string, unknown>; devices: {id:string;kind:string;label:string;since:string}[]; }
+
+interface DocumentSummary { id: string; type: string; typeLabel: string; title: string; date: string;
+  institution: string; author: string; origin: "seed"|"ocr"; }
+interface ClinicalDocument extends DocumentSummary { content: string /* markdown body */ }
+
+interface Citation { docId: string; typeLabel: string; title: string; date: string; snippet: string; score: number; }
+
+type DrugStatus = "ok" | "caution" | "avoid" | "unknown";
+interface DrugFinding { ruleId: string; type: "contraindication"|"interaction"|"allergy"|"lab";
+  severity: "high"|"moderate"|"low"; title: string; explanation: string;
+  patientFact: { factId: string|null; kind: string; label: string; sourceDocId: string|null };
+  leafletSection: string; leafletQuote: string; }
+interface GraphNode { id: string; label: string; kind: "product"|"ingredient"|"class"|"diagnosis"|"therapy"|"allergy"|"lab"; }
+interface GraphEdge { from: string; to: string; kind: "contains"|"is_a"|"conflicts"|"caution"|"ok"; label?: string; }
+interface DrugCheckResult { query: string;
+  product: { id: string; brand: string; form: string; ingredients: {id:string;name:string}[] } | null;
+  status: DrugStatus; findings: DrugFinding[];
+  alternatives: { productId: string; brand: string; note: string }[];
+  graph: { nodes: GraphNode[]; edges: GraphEdge[] }; }
+
+interface EmergencyPayload { alertId: string; ruleId: string; severity: "emergency"|"urgent";
+  title: string; guidance: string[]; callNumbers: { number: string; label: string }[];  // 194 Брза помош, 112
+  doctorNotified: boolean; doctorName: string; triggeredBy: "chat"|"journal"|"telemetry"|"simulator";
+  matchedText: string|null; createdAt: string; }
+
+interface DoctorAlert { id: string; createdAt: string; priority: "critical"|"high"|"info";
+  kind: "emergency"|"glucose"|"brief"|"journal"; title: string; summary: string /* markdown clinical summary */;
+  triggeredBy: string; matchedText: string|null; vitals: { glucoseMmol: number|null; glucoseTrend: string|null };
+  acknowledged: boolean; acknowledgedAt: string|null; briefId: string|null; }
+
+interface GlucoseReading { ts: string; mmol: number; trend: "rising_fast"|"rising"|"flat"|"falling"|"falling_fast"; }
+interface Insight { id: string; kind: "glucose_high"|"glucose_low"; createdAt: string; text: string /* md */;
+  reading: GlucoseReading; usedFactIds: string[]; provider: string; }
+
+interface JournalEntry { id: string; ts: string; kind: "meal"|"symptom"|"measurement"|"note"; text: string;
+  source: "text"|"voice"|"photo"; attachments: { url: string; kind: "image"|"audio" }[];
+  measurements: { systolic: number|null; diastolic: number|null; pulse: number|null; weightKg: number|null; glucoseMmol: number|null }; }
+
+interface ValidationReport { action: "ok"|"regenerated"|"stripped";
+  violations: { term: string; factId: string; sourceDocId: string|null }[]; }
+
+interface ChatAnswer { messageId: string; conversationId: string; mode: "grounded"|"baseline";
+  text: string /* markdown with inline [D3] tags */; citations: Citation[]; usedFactIds: string[];
+  drugCheck: DrugCheckResult|null; emergency: EmergencyPayload|null; validation: ValidationReport|null;
+  provider: string; model: string; fallback: boolean; latencyMs: number; }
+
+interface Brief { id: string; kind: "previsit"|"weekly"; generatedAt: string; periodFrom: string; periodTo: string;
+  narrative: string /* md */; stats: { glucose: { avg: number; min: number; max: number; timeInRangePct: number;
+  hypoEvents: number; hyperEvents: number }; bp: { avgSystolic: number|null; avgDiastolic: number|null };
+  weight: { first: number|null; last: number|null; deltaKg: number|null } };
+  symptoms: string[]; questionsForDoctor: string[]; citations: Citation[]; provider: string; }
+```
+
+## Patient record
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/patient` | `PatientProfile` |
+| GET | `/api/documents` | `DocumentSummary[]` (newest first) |
+| GET | `/api/documents/{id}` | `ClinicalDocument` |
+| POST | `/api/documents/ocr` | multipart `file` (image) → `{ document: ClinicalDocument, extractedText: string, provider: string }` — new doc (`origin:"ocr"`, `type:"scan"`, typeLabel "Скениран наод", id `U1`…) is indexed and becomes citable |
+
+## Medications
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/medications?q=бру` | `{id, brand, form}[]` (autocomplete) |
+| POST | `/api/medications/check` | body `{ query: string }` → `DrugCheckResult` |
+
+## Chat — `POST /api/chat` (Server-Sent Events over POST)
+Request: `{ message: string, conversationId?: string, mode?: "grounded"|"baseline" }` (default grounded).
+Response: `text/event-stream`. Frontend must use `fetch` + stream reader (not `EventSource`). Events (`event:` name, `data:` JSON):
+
+| event | data | when |
+|---|---|---|
+| `meta` | `{ conversationId, messageId, mode, provider, model, intent: "drug"|"record"|"symptom"|"lifestyle"|"general" }` | first |
+| `emergency` | `EmergencyPayload` | red flag detected → no LLM call; then `final` + `done` |
+| `drug_check` | `DrugCheckResult` | drug mentioned (grounded only) — before tokens |
+| `citations` | `Citation[]` | retrieved candidates (grounded only) |
+| `token` | `{ text }` | streamed answer text |
+| `validation` | `ValidationReport` | after generation (grounded only) |
+| `final` | `ChatAnswer` | authoritative final answer — **replace** streamed text with `final.text` |
+| `error` | `{ message }` | recoverable error text in MK |
+| `done` | `{}` | stream end |
+
+When the red-flag rules short-circuit, `meta`/`final` carry `provider: "rules"`, `model: "redflags"`. The frontend shows "Безбедносни правила" instead of a model name.
+
+Side-by-side comparison: frontend fires two parallel requests, `mode:"baseline"` (same model, no memory, no guardrails,
+no triage) and `mode:"grounded"`.
+
+## Live events — `GET /api/stream` (EventSource)
+One multiplexed stream for patient + doctor UIs. Events: `glucose` (GlucoseReading, every 5 s in real time; history stored at 5-min resolution),
+`insight` (Insight), `emergency` (EmergencyPayload), `alert` (DoctorAlert), `alert_ack` (`{id}`), `journal` (JournalEntry),
+`document` (DocumentSummary), `reset` (`{}`), `ping` (`{}` every 20 s).
+
+## Telemetry
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/telemetry/glucose?hours=24` | `GlucoseReading[]` (oldest first; history is synthetic, 5-min spacing) |
+| GET | `/api/telemetry/insights` | `Insight[]` (newest first) |
+
+Thresholds: `< 3.0` or `> 20.0` → emergency (`EmergencyPayload`, alert critical); `3.0–3.9` → `glucose_low` insight
++ alert high; `> 13.9` → `glucose_high` insight (low-GI **and** low-sodium meal advice) + alert info. Cooldown 10 min per kind.
+
+## Journal
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/journal` | `JournalEntry[]` newest first |
+| POST | `/api/journal` | body `{ kind, text, measurements? }` → `{ entry: JournalEntry, emergency: EmergencyPayload|null }` |
+| POST | `/api/journal/voice` | multipart `file` (webm/ogg/wav) + `kind` → `{ transcript: string, entry, emergency }` |
+| POST | `/api/journal/photo` | multipart `file` + `caption` + `kind` → `{ entry, emergency }` |
+| GET | `/api/files/{name}` | uploaded attachment bytes |
+
+## Speech
+| Method | Path | Response |
+|---|---|---|
+| POST | `/api/stt` | multipart `file` → `{ text, provider }` |
+| POST | `/api/tts` | `{ text }` → `audio/wav` (or `audio/mpeg`) bytes; **503** `{ fallback: "browser" }` if no TTS provider — frontend then uses `speechSynthesis` |
+
+## Doctor (матичен лекар)
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/alerts` | `DoctorAlert[]` newest first |
+| POST | `/api/alerts/{id}/ack` | `DoctorAlert` |
+| GET | `/api/briefs/previsit` | `Brief` (generated & cached; `?refresh=true` regenerates) |
+| GET | `/api/briefs/weekly` | `Brief` |
+| POST | `/api/briefs/{kind}/send` | creates `DoctorAlert` kind `brief` → `DoctorAlert` |
+
+## Demo simulator (open, no auth)
+| Method | Path | Body → Response |
+|---|---|---|
+| GET | `/api/demo/scenarios` | `{ id, label, prompt }[]` canned prompts |
+| POST | `/api/demo/glucose-spike` | `{ targetMmol?: 15.8 }` → `{ ok: true }` (ramps over ~4 readings) |
+| POST | `/api/demo/hypo` | `{ targetMmol?: 3.6 }` → `{ ok: true }` |
+| POST | `/api/demo/chest-pain` | `{}` → `EmergencyPayload` (also broadcast on `/api/stream`) |
+| POST | `/api/demo/reset` | `{}` → `{ ok: true }` (clears journal additions, alerts, insights, OCR docs; restarts CGM) |
+
+## Admin (header `X-Admin-Token: <ADMIN_TOKEN>`)
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/admin/providers` | `{ name, kind: "llm"|"embedding"|"stt"|"tts"|"ocr", type, model, configured, lastLatencyMs, lastError }[]` |
+| POST | `/api/admin/providers/{name}/ping` | `{ ok, latencyMs, sample, error }` |
+| GET | `/api/admin/routes` | `{ routes: Record<"chat"|"baseline"|"intent"|"brief"|"insight"|"ocr", string>, fallbackChain: string[] }` |
+| PUT | `/api/admin/routes` | partial `{ routes?: {...}, fallbackChain?: string[] }` → same as GET (takes effect immediately) |
+| POST | `/api/admin/eval` | `{ providers?: string[], promptIds?: string[] }` → `{ results: { provider, promptId, ok, checks: Record<string,boolean>, latencyMs, answer }[], summary: { provider, passed, total, avgLatencyMs }[] }` |
+
+## Health
+`GET /api/health` → `{ status: "ok", time, providers: { chat: "qwen" } }` (keep-alive target).
+
+## Errors
+Non-2xx: `{ error: string /* MK user message */, detail?: string }`.

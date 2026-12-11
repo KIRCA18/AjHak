@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+uploads/
+.env
+.env.local
+*.log
+.idea/
+.vscode/
+backend/.mvn/wrapper/maven-wrapper.jar

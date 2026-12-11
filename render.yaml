@@ -1,0 +1,50 @@
+# Render Blueprint: backend (Docker web service) + frontend (static site).
+# Secrets marked sync:false are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: vezilka-zdravje-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL        # Supabase → Connect → Session pooler, as JDBC: jdbc:postgresql://<host>:5432/postgres?sslmode=require
+        sync: false
+      - key: DATABASE_USER       # e.g. postgres.<project-ref>
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS        # the static site URL, e.g. https://vezilka-zdravje.onrender.com
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: VEZILKA_LLM_URL
+        sync: false
+      - key: VEZILKA_API_KEY
+        sync: false
+      - key: VEZILKA_EMBED_URL
+        sync: false
+      - key: VEZILKA_STT_URL
+        sync: false
+      - key: VEZILKA_TTS_URL
+        sync: false
+      - key: VEZILKA_OCR_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_ROUTE_CHAT
+        value: qwen
+  - type: web
+    name: vezilka-zdravje
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE       # the API service URL, e.g. https://vezilka-zdravje-api.onrender.com
+        sync: false

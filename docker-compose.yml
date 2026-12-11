@@ -1,0 +1,18 @@
+# Local dev database (Postgres 16 + pgvector). Prod uses Supabase.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: zdravje
+      POSTGRES_USER: zdravje
+      POSTGRES_PASSWORD: zdravje
+    ports:
+      - "5432:5432"
+    volumes:
+      - zdravje-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zdravje"]
+      interval: 3s
+      retries: 20
+volumes:
+  zdravje-db:

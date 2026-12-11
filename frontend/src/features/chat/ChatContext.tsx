@@ -1,0 +1,130 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { streamChat } from '../../api/client'
+import type { ChatAnswer, ChatMeta, Citation, DrugCheckResult, EmergencyPayload, Insight, ValidationReport } from '../../api/types'
+import { useLive } from '../../lib/useLive'
+import { useEmergency } from '../emergency/EmergencyContext'
+
+export interface UserMsg { kind: 'user'; id: string; text: string }
+export interface AssistantMsg {
+  kind: 'assistant'; id: string; prompt: string
+  status: 'thinking' | 'streaming' | 'done' | 'error'
+  text: string; citations: Citation[]; usedFactIds: string[]
+  drugCheck: DrugCheckResult | null; validation: ValidationReport | null; emergency: EmergencyPayload | null
+  meta: ChatMeta | null; final: ChatAnswer | null; error: string | null
+}
+export interface InsightMsg { kind: 'insight'; id: string; insight: Insight }
+export type ChatMsg = UserMsg | AssistantMsg | InsightMsg
+
+interface ChatApi {
+  messages: ChatMsg[]
+  busy: boolean
+  send: (text: string) => void
+  retry: (assistantId: string) => void
+  /** Facts used by the latest answer or insight: drives the stitched memory rail. */
+  activeFactIds: string[]
+  /** Changes whenever a new answer lands, so the stitch animation replays. */
+  activeKey: string | null
+}
+
+const Ctx = createContext<ChatApi | null>(null)
+let seq = 0
+const nid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`
+
+const blankAnswer = (id: string, prompt: string): AssistantMsg => ({
+  kind: 'assistant', id, prompt, status: 'thinking', text: '', citations: [], usedFactIds: [],
+  drugCheck: null, validation: null, emergency: null, meta: null, final: null, error: null,
+})
+
+export function ChatProvider({ children }: { children: ReactNode }) {
+  const [messages, setMessages] = useState<ChatMsg[]>([])
+  const [busy, setBusy] = useState(false)
+  const conversationId = useRef<string | undefined>(undefined)
+  const abort = useRef<AbortController | null>(null)
+  const { raise } = useEmergency()
+
+  const patch = useCallback((id: string, p: Partial<AssistantMsg> | ((m: AssistantMsg) => Partial<AssistantMsg>)) => {
+    setMessages(list => list.map(m => m.kind === 'assistant' && m.id === id ? { ...m, ...(typeof p === 'function' ? p(m) : p) } : m))
+  }, [])
+
+  const run = useCallback(async (id: string, prompt: string) => {
+    abort.current?.abort()
+    const ctrl = new AbortController()
+    abort.current = ctrl
+    setBusy(true)
+    let gotFinal = false, gotError = false, gotText = false
+    try {
+      await streamChat({ message: prompt, conversationId: conversationId.current, mode: 'grounded' }, {
+        onMeta: m => { conversationId.current = m.conversationId; patch(id, { meta: m }) },
+        onEmergency: e => { patch(id, { emergency: e }); raise(e) },
+        onDrugCheck: d => patch(id, { drugCheck: d }),
+        onCitations: c => patch(id, { citations: c }),
+        onToken: t => { gotText = true; patch(id, m => ({ status: 'streaming', text: m.text + t })) },
+        onValidation: v => patch(id, { validation: v }),
+        onFinal: a => {
+          gotFinal = true
+          if (a.conversationId) conversationId.current = a.conversationId
+          patch(id, m => ({
+            status: 'done', final: a, text: a.text, citations: a.citations ?? [], usedFactIds: a.usedFactIds ?? [],
+            drugCheck: a.drugCheck ?? m.drugCheck, validation: a.validation ?? m.validation, emergency: a.emergency ?? m.emergency,
+          }))
+        },
+        onError: msg => { gotError = true; patch(id, { status: 'error', error: msg }) },
+      }, ctrl.signal)
+      if (!gotFinal && !gotError) {
+        patch(id, gotText ? { status: 'done' } : { status: 'error', error: 'Не добив одговор од асистентот.' })
+      }
+    } catch (e) {
+      if (ctrl.signal.aborted) return
+      patch(id, { status: 'error', error: e instanceof Error && e.message && !/fetch/i.test(e.message) ? e.message : 'Не можам да се поврзам со асистентот. Проверете ја врската.' })
+    } finally {
+      if (abort.current === ctrl) { abort.current = null; setBusy(false) }
+    }
+  }, [patch, raise])
+
+  const send = useCallback((text: string) => {
+    const t = text.trim()
+    if (!t || abort.current) return
+    const aid = nid('a')
+    setMessages(list => [...list, { kind: 'user', id: nid('u'), text: t }, blankAnswer(aid, t)])
+    void run(aid, t)
+  }, [run])
+
+  const latest = useRef(messages)
+  latest.current = messages
+  const retry = useCallback((aid: string) => {
+    if (abort.current) return
+    const m = latest.current.find((x): x is AssistantMsg => x.kind === 'assistant' && x.id === aid)
+    if (!m) return
+    patch(aid, blankAnswer(aid, m.prompt))
+    void run(aid, m.prompt)
+  }, [patch, run])
+
+  useLive('insight', (i: Insight) => {
+    setMessages(list => list.some(m => m.kind === 'insight' && m.insight.id === i.id) ? list : [...list, { kind: 'insight', id: nid('i'), insight: i }])
+  })
+  useLive('reset', () => {
+    abort.current?.abort(); abort.current = null
+    conversationId.current = undefined
+    setBusy(false)
+    setMessages([])
+  })
+  useEffect(() => () => abort.current?.abort(), [])
+
+  const { activeFactIds, activeKey } = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i]
+      if (m.kind === 'insight') return { activeFactIds: m.insight.usedFactIds ?? [], activeKey: m.id }
+      if (m.kind === 'assistant' && m.status === 'done') return { activeFactIds: m.usedFactIds, activeKey: m.id }
+    }
+    return { activeFactIds: [] as string[], activeKey: null }
+  }, [messages])
+
+  const value = useMemo(() => ({ messages, busy, send, retry, activeFactIds, activeKey }), [messages, busy, send, retry, activeFactIds, activeKey])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+export function useChat(): ChatApi {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useChat outside ChatProvider')
+  return v
+}
