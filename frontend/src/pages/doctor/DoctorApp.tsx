@@ -62,7 +62,7 @@ export default function DoctorApp() {
   useTitleFlash(alerts.pinned.length, BASE_TITLE)
 
   const p = patient.data
-  const name = p?.fullName ?? 'Горан Петровски'
+  const name = p?.fullName ?? 'Гордана Петровска'
 
   return (
     <div className="flex min-h-dvh min-w-0 flex-col bg-paper text-ink min-[1100px]:h-dvh">

@@ -7,10 +7,10 @@ type N = { id: string; label: string; short: string; kind: GraphNode['kind'] }
 type L = { kind: GraphEdge['kind']; label?: string }
 
 const KIND_TOKEN: Record<GraphNode['kind'], string> = {
-  product: 'ink', ingredient: 'stamp', class: 'ink-soft', diagnosis: 'caution', allergy: 'caution', therapy: 'ok', lab: 'ink-soft',
+  product: 'ink', ingredient: 'stamp', class: 'ink-soft', diagnosis: 'caution', allergy: 'caution', therapy: 'ok', lab: 'ink-soft', sex: 'stamp',
 }
 const KIND_WORD: Record<GraphNode['kind'], string> = {
-  product: 'Лек', ingredient: 'Активна супстанција', class: 'Група лекови', diagnosis: 'Дијагноза', allergy: 'Алергија', therapy: 'Ваша терапија', lab: 'Наод',
+  product: 'Лек', ingredient: 'Активна супстанција', class: 'Група лекови', diagnosis: 'Дијагноза', allergy: 'Алергија', therapy: 'Ваша терапија', lab: 'Наод', sex: 'Пол',
 }
 
 /** Full medication knowledge graph for one check (lazy-loaded). */

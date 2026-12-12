@@ -11,7 +11,9 @@ const FALLBACK: Scenario[] = [
   { id: 'brufen', label: 'Бруфен', prompt: 'Ме боли главата, може ли да земам Бруфен?' },
   { id: 'labs', label: 'Наоди', prompt: 'Објаснете ми ги последните наоди од крв.' },
   { id: 'dinner', label: 'Вечера', prompt: 'Што да јадам за вечера денес?' },
+  { id: 'zolpidem', label: 'Несоница: Золпидем?', prompt: 'Не можам да спијам од валунзите, може ли Золпидем?' },
   { id: 'chest', label: 'Болка во градите', prompt: 'Ме стега во градите и ми трне левата рака.' },
+  { id: 'chest-women', label: 'Срцев удар кај жени', prompt: 'Ми се гади, ме облева ладна пот и ме боли вилицата' },
 ]
 
 export function DemoPrompts({ notify }: { notify: Notify }) {

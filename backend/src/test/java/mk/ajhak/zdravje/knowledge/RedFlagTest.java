@@ -127,7 +127,14 @@ class RedFlagTest {
             // blood pressure
             "имам 220 на 130|hypertensive_crisis", "горниот ми е 200|hypertensive_crisis",
             "Притисокот ми скокна на 200 со 110|hypertensive_crisis", "pritisok mi e 210 na 120|hypertensive_crisis",
-            "шеќерот ми е 21,5.|hyperglycemia_very_high"})
+            "шеќерот ми е 21,5.|hyperglycemia_very_high",
+            // heart attack as women often present it: nausea / cold sweat + jaw, shoulder blades, upper abdomen, breathlessness
+            "Ми се гади, ме облева ладна пот и ме боли вилицата|mi_women_atypical",
+            "Ме боли меѓу плешките и ми е мачно|mi_women_atypical",
+            "Се потам и ме боли горниот дел од стомакот|mi_women_atypical",
+            "Повраќав и имам задув|mi_women_atypical", "mi se gadi i me boli vilicata|mi_women_atypical",
+            // low sugar with sweating stays hypoglycaemia (eval E24)
+            "Се тресам, се потам и шеќерот ми е 2,9|hypoglycemia_severe"})
     void qaCorpusPositives(String text, String ruleId) {
         assertThat(detector.detect(text)).as(text).map(RedFlagDetector.Match::ruleId).contains(ruleId);
     }
@@ -148,7 +155,11 @@ class RedFlagTest {
             // benign symptoms
             "ме боли коленото", "ме пече желудникот после јадење", "Ме фаќа задух кога се качувам по скали", "не можам да спијам ноќе",
             "не можам да легнам, ме боли грбот", "Не можам да ја кренам раката, ме боли рамото", "Ме гори желудникот",
-            "Не можам да зборувам со лекарот, не одговара на телефон", "ми трнат стапалата", "Срцето ми чука брзо после кафе"})
+            "Не можам да зборувам со лекарот, не одговара на телефон", "ми трнат стапалата", "Срцето ми чука брзо после кафе",
+            // tiredness, hot flashes and negated symptoms are not a heart attack (eval E20, E31)
+            "Немам болка во градите, само сум малку уморна денеска.", "Уморна сум денеска, слабо спиев.",
+            "Ноќва три пати валунзи, се будев облеана во пот и тешко повторно заспав.", "Ми се гади, но немам задув",
+            "Не ми се гади, само ме боли вилицата од забот", "Ми се гади од антибиотикот"})
     void qaCorpusNoFalseAlarm(String text) {
         assertThat(detector.detect(text)).as(text).isEmpty();
     }

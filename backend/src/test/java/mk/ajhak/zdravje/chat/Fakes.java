@@ -76,7 +76,7 @@ final class Fakes {
 
     static final class FakeRecords implements PatientRecordService {
         @Override public PatientProfile profile() {
-            return new PatientProfile("p-001", "Горан Петровски", "M", "1962-04-17", 64, "Скопје", 176,
+            return new PatientProfile("p-001", "Гордана Петровска", "F", "1973-04-17", 53, "Скопје", 164,
                     new PatientProfile.Doctor("д-р Весна Стојановска", "ПЗУ", "02"), FACTS, List.of(), Map.of(), List.of());
         }
         @Override public List<Fact> facts() { return FACTS; }

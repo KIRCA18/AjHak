@@ -17,7 +17,7 @@ export function Suggestions({ onPick }: { onPick: (prompt: string) => void }) {
     // Scenario labels are presenter shorthand ("Бруфен?"), so the chips show the full question instead.
     // Emergency scenarios stay in the simulator: a starter chip should never suggest chest pain.
     api.scenarios()
-      .then(s => s.filter(x => x.id !== 'chest').map(x => ({ ...x, label: x.prompt })))
+      .then(s => s.filter(x => !x.id.startsWith('chest')).map(x => ({ ...x, label: x.prompt })))
       .then(s => { if (alive) setItems(s.length ? s : FALLBACK) }).catch(() => { if (alive) setItems(FALLBACK) })
     return () => { alive = false }
   }, [])

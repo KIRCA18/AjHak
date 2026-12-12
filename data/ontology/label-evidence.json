@@ -1,0 +1,175 @@
+{
+ "source": "openFDA drug label API (FDA Structured Product Labeling)",
+ "url": "https://open.fda.gov/apis/drug/label/",
+ "license": "Public domain (CC0)",
+ "rules": {
+  "R1": {
+   "dataset": "openFDA drug label",
+   "ingredient": "ibuprofen",
+   "setId": "00872852-680a-41b3-901b-b991b12a176d",
+   "section": "warnings",
+   "quote": "Heart Failure and Edema The Coxib and traditional NSAID Trialists’ Collaboration meta-analysis of randomized controlled trials demonstrated an approximately two-fold increase in hospitalizations for heart failure in COX-2 selective-treated patients and nonselective NSAID-treated patients compared to placebo-treated patients.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=00872852-680a-41b3-901b-b991b12a176d"
+  },
+  "R2": {
+   "dataset": "openFDA drug label",
+   "ingredient": "ibuprofen",
+   "setId": "00872852-680a-41b3-901b-b991b12a176d",
+   "section": "warnings",
+   "quote": "Use of ibuprofen may blunt the CV effects of several therapeutic agents used to treat these medical conditions [e.g., diuretics, ACE inhibitors, or angiotensin receptor blockers (ARBs)] [see Drug Interactions ].",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=00872852-680a-41b3-901b-b991b12a176d"
+  },
+  "R3": {
+   "dataset": "openFDA drug label",
+   "ingredient": "ibuprofen",
+   "setId": "00872852-680a-41b3-901b-b991b12a176d",
+   "section": "warnings",
+   "quote": "Patients taking thiazides or loop diuretics may have impaired response to these therapies when taking NSAIDs.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=00872852-680a-41b3-901b-b991b12a176d"
+  },
+  "R4": {
+   "dataset": "openFDA drug label",
+   "ingredient": "spironolactone",
+   "setId": "122558a0-57bb-4195-9adf-d37b049cbfb5",
+   "section": "drug_interactions",
+   "quote": "7 DRUG INTERACTIONS Agents increasing serum potassium: Concomitant administration can lead to hyperkalemia ( 5.1 , 7.1 ) Lithium: Increased risk of lithium toxicity ( 7.2 ) NSAIDs: May reduce the diuretic, natriuretic and antihypertensive effect of spironolactone oral suspension ( 7.3 ) Digoxin: Spironolactone oral suspension can interfere with radioimmunologic assays of digoxin exposure ( 7.4 ) Cholestyramine: Hyperkalemic…",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=122558a0-57bb-4195-9adf-d37b049cbfb5"
+  },
+  "R5": {
+   "dataset": "openFDA drug label",
+   "ingredient": "ibuprofen",
+   "setId": "00872852-680a-41b3-901b-b991b12a176d",
+   "section": "warnings",
+   "quote": "Renal Effects Long-term administration of NSAIDs has resulted in renal papillary necrosis and other renal injury.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=00872852-680a-41b3-901b-b991b12a176d"
+  },
+  "R6": {
+   "dataset": "openFDA drug label",
+   "ingredient": "enalapril",
+   "setId": "0c829189-fba2-48f8-a23f-d5471a0345f6",
+   "section": "drug_interactions",
+   "quote": "Nonsteroidal Anti-Inflammatory Agents Including Selective Cyclooxygenase-2 Inhibitors (COX-2 Inhibitors) In patients who are elderly, volume-depleted (including those on diuretic therapy), or with compromised renal function, coadministration of NSAIDs, including selective COX-2 inhibitors, with ACE inhibitors, including enalapril, may result in deterioration of renal function, including possible acute renal failure.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0c829189-fba2-48f8-a23f-d5471a0345f6"
+  },
+  "R7": {
+   "dataset": "openFDA drug label",
+   "ingredient": "spironolactone",
+   "setId": "122558a0-57bb-4195-9adf-d37b049cbfb5",
+   "section": "drug_interactions",
+   "quote": "…use ( 7.5 ) Acetylsalicylic Acid (ASA): ASA may reduce the efficacy of spironolactone ( 7.6 ) 7.1 Drugs and Supplements Increasing Serum Potassium Concomitant administration of spironolactone oral suspension with potassium supplementation or drugs that can increase potassium may lead to severe hyperkalemia.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=122558a0-57bb-4195-9adf-d37b049cbfb5"
+  },
+  "R8": {
+   "dataset": "openFDA drug label",
+   "ingredient": "enalapril",
+   "setId": "0c829189-fba2-48f8-a23f-d5471a0345f6",
+   "section": "drug_interactions",
+   "quote": "Agents Increasing Serum Potassium Enalapril maleate tablets attenuate potassium loss caused by thiazide-type diuretics.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0c829189-fba2-48f8-a23f-d5471a0345f6"
+  },
+  "R9": {
+   "dataset": "openFDA drug label",
+   "ingredient": "potassium",
+   "setId": "092ddee4-572d-4771-8d95-880cea01097e",
+   "section": "warnings",
+   "quote": "WARNINGS Hyperkalemia THIS HIGHLY CONCENTRATED, READY-TO-USE POTASSIUM CHLORIDE INJECTION IS INTENDED FOR THE MAINTENANCE OF SERUM K + LEVELS AND FOR POTASSIUM SUPPLEMENTATION IN FLUID RESTRICTED PATIENTS WHO CANNOT ACCOMMODATE ADDITIONAL VOLUMES OF FLUID ASSOCIATED WITH POTASSIUM SOLUTIONS OF LOWER CONCENTRATION.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=092ddee4-572d-4771-8d95-880cea01097e"
+  },
+  "R10": {
+   "dataset": "openFDA drug label",
+   "ingredient": "dexamethasone",
+   "setId": "05c77a4c-c508-babd-e063-6294a90a450a",
+   "section": "precautions",
+   "quote": "Antidiabetics : Because corticosteroids may increase blood glucose concentrations, dosage adjustments of antidiabetic agents may be required.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=05c77a4c-c508-babd-e063-6294a90a450a"
+  },
+  "R11": {
+   "dataset": "openFDA drug label",
+   "ingredient": "dexamethasone",
+   "setId": "05c77a4c-c508-babd-e063-6294a90a450a",
+   "section": "warnings",
+   "quote": "Dietary salt restriction and potassium supplementation may be necessary.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=05c77a4c-c508-babd-e063-6294a90a450a"
+  },
+  "R12": {
+   "dataset": "openFDA drug label",
+   "ingredient": "amoxicillin",
+   "setId": "09660a95-a7b3-4d1f-832c-a4fa7a5b7ddd",
+   "section": "contraindications",
+   "quote": "4 CONTRAINDICATIONS Amoxicillin is contraindicated in patients who have experienced a serious hypersensitivity reaction (e.g., anaphylaxis or Stevens-Johnson syndrome) to amoxicillin or to other β-lactam antibacterial drugs (e.g., penicillins and cephalosporins).",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=09660a95-a7b3-4d1f-832c-a4fa7a5b7ddd"
+  },
+  "R13": {
+   "dataset": "openFDA drug label",
+   "ingredient": "metformin",
+   "setId": "056072d8-6228-4914-831d-ee7c0661b742",
+   "section": "contraindications",
+   "quote": "4 CONTRAINDICATIONS Metformin hydrochloride tablets and metformin hydrochloride extended-release tablets are contraindicated in patients with: Severe renal impairment (eGFR below 30 mL/min/1.73 m2) [see Warnings and Precautions ( 5.1 ) ].",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=056072d8-6228-4914-831d-ee7c0661b742"
+  },
+  "R14": {
+   "dataset": "openFDA drug label",
+   "ingredient": "metformin",
+   "setId": "056072d8-6228-4914-831d-ee7c0661b742",
+   "section": "dosage_and_administration",
+   "quote": "…assess renal function with estimated glomerular filtration rate (eGFR) ( 2.3 ) o Do not use in patients with eGFR below 30 mL/minute/1.73 m 2 ( 2.3 ) o Initiation is not recommended in patients with eGFR between 30-45 mL/minute/1.73 m 2 ( 2.3 ) o Asses risk/benefit of continuing if eGFR falls below 45 mL/minute/1.73 m 2 ( 2.3 ) o Discontinue if eGFR falls below 30 mL/minute/1.73 m 2 ( 2.3 ) Discontinuation for Iodinated Contrast…",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=056072d8-6228-4914-831d-ee7c0661b742"
+  },
+  "R15": {
+   "dataset": "openFDA drug label",
+   "ingredient": "metformin",
+   "setId": "056072d8-6228-4914-831d-ee7c0661b742",
+   "section": "dosage_and_administration",
+   "quote": "Prior to initiation, assess renal function with estimated glomerular filtration rate (eGFR) ( 2.3 ) o Do not use in patients with eGFR below 30 mL/minute/1.73 m 2 ( 2.3 ) o Initiation is not recommended in patients with eGFR between 30-45 mL/minute/1.73 m 2 ( 2.3 ) o Asses risk/benefit of continuing if eGFR falls below 45 mL/minute/1.73 m 2 ( 2.3 ) o Discontinue if eGFR falls below 30 mL/minute/1.73 m 2 ( 2.3 ) Discontinuation…",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=056072d8-6228-4914-831d-ee7c0661b742"
+  },
+  "R16": {
+   "dataset": "openFDA drug label",
+   "ingredient": "codeine",
+   "setId": "010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+   "section": "warnings_and_cautions",
+   "quote": "Life-Threatening Respiratory Depression in Patients with Chronic Pulmonary Disease or in Elderly, Cachectic, or Debilitated Patients : Regularly evaluate closely, particularly during initiation and titration.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=010905f9-3bcb-4b50-9fe8-a3ad0010f14c"
+  },
+  "R17": {
+   "dataset": "openFDA drug label",
+   "ingredient": "caffeine",
+   "setId": "00cc94fa-23b7-4148-87a3-669111267522",
+   "section": "warnings",
+   "quote": "Limit the use of caffeine-containing medications, foods, or beverages while taking this product because too much caffeine may cause nervousness, irritability, sleeplessness, and, occasionally, rapid heart beat.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=00cc94fa-23b7-4148-87a3-669111267522"
+  },
+  "R19": {
+   "dataset": "openFDA drug label",
+   "ingredient": "pseudoephedrine",
+   "setId": "0e4717a1-914b-466d-8bf0-d37ebc32fdb3",
+   "section": "ask_doctor",
+   "quote": "Ask a doctor before use if you have heart disease high blood pressure thyroid disease diabetes trouble urinating due to an enlarged prostate gland",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0e4717a1-914b-466d-8bf0-d37ebc32fdb3"
+  },
+  "R20": {
+   "dataset": "openFDA drug label",
+   "ingredient": "pseudoephedrine",
+   "setId": "0e4717a1-914b-466d-8bf0-d37ebc32fdb3",
+   "section": "ask_doctor",
+   "quote": "Ask a doctor before use if you have heart disease high blood pressure thyroid disease diabetes trouble urinating due to an enlarged prostate gland",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0e4717a1-914b-466d-8bf0-d37ebc32fdb3"
+  },
+  "R21": {
+   "dataset": "openFDA drug label",
+   "ingredient": "pantoprazole",
+   "setId": "195e06db-b76c-4470-b6a5-a3979c25046d",
+   "section": "warnings_and_cautions",
+   "quote": "( 5.7 ) Hypomagnesemia and Mineral Metabolism : Reported rarely with prolonged treatment with PPIs.",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=195e06db-b76c-4470-b6a5-a3979c25046d"
+  },
+  "S1": {
+   "dataset": "openFDA drug label",
+   "ingredient": "zolpidem",
+   "setId": "0553e26c-f2aa-43aa-adf9-6eb951a501d3",
+   "section": "dosage_and_administration",
+   "quote": "Recommended initial dose is a single dose of 5 mg for women and a single dose of 5 or 10 mg for men, immediately before bedtime with at least 7 to 8 hours remaining before the planned time of awakening ( 2.1 )",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0553e26c-f2aa-43aa-adf9-6eb951a501d3"
+  }
+ }
+}

@@ -1,0 +1,335 @@
+{
+ "source": "WHO ATC/DDD index via NLM RxNav (RxNorm, RxClass)",
+ "url": "https://lhncbc.nlm.nih.gov/RxNav/APIs/RxClassAPIs.html",
+ "classes": {
+  "nsaid": [
+   "M01A",
+   "N02BA"
+  ],
+  "salicylates": [
+   "N02BA"
+  ],
+  "pyrazolones": [
+   "N02BB"
+  ],
+  "analgesic_antipyretic": [
+   "N02BE"
+  ],
+  "opioids": [
+   "N02A",
+   "R05DA04"
+  ],
+  "methylxanthines": [
+   "N06BC"
+  ],
+  "sympathomimetic_decongestants": [
+   "R01BA"
+  ],
+  "antitussives": [
+   "R05DA09"
+  ],
+  "antihistamines": [
+   "R06A"
+  ],
+  "biguanides": [
+   "A10BA"
+  ],
+  "ace_inhibitor": [
+   "C09AA"
+  ],
+  "beta_blocker": [
+   "C07AB"
+  ],
+  "loop_diuretic": [
+   "C03CA"
+  ],
+  "mra": [
+   "C03DA"
+  ],
+  "statins": [
+   "C10AA"
+  ],
+  "corticosteroids": [
+   "H02AB"
+  ],
+  "potassium_supplements": [
+   "A12BA"
+  ],
+  "mineral_supplements": [
+   "A12B",
+   "A12C"
+  ],
+  "penicillins": [
+   "J01C"
+  ],
+  "beta_lactamase_inhibitors": [
+   "J01CG"
+  ],
+  "ppi": [
+   "A02BC"
+  ],
+  "sglt2": [
+   "A10BK"
+  ],
+  "z_hypnotics": [
+   "N05CF"
+  ]
+ },
+ "ingredients": {
+  "ibuprofen": {
+   "codes": [
+    "C01EB16",
+    "G02CC01",
+    "M01AE01",
+    "M02AA13",
+    "R02AX02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "nsaid"
+   ]
+  },
+  "diclofenac": {
+   "codes": [
+    "D11AX18",
+    "M01AB05",
+    "M02AA15",
+    "S01BC03"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "nsaid"
+   ]
+  },
+  "acetylsalicylic_acid": {
+   "codes": [
+    "A01AD05",
+    "B01AC06",
+    "N02BA01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "nsaid",
+    "salicylates"
+   ]
+  },
+  "metamizole": {
+   "codes": [
+    "N02BB02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "pyrazolones"
+   ]
+  },
+  "propyphenazone": {
+   "codes": [
+    "N02BB04"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "pyrazolones"
+   ]
+  },
+  "paracetamol": {
+   "codes": [
+    "N02BE01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "analgesic_antipyretic"
+   ]
+  },
+  "caffeine": {
+   "codes": [
+    "D11AX26",
+    "N06BC01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "methylxanthines"
+   ]
+  },
+  "codeine": {
+   "codes": [
+    "R05DA04"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "opioids"
+   ]
+  },
+  "pseudoephedrine": {
+   "codes": [
+    "R01BA02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "sympathomimetic_decongestants"
+   ]
+  },
+  "dextromethorphan": {
+   "codes": [
+    "R05DA09"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "antitussives"
+   ]
+  },
+  "chlorphenamine": {
+   "codes": [
+    "R06AB04"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "antihistamines"
+   ]
+  },
+  "metformin": {
+   "codes": [
+    "A10BA02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "biguanides"
+   ]
+  },
+  "enalapril": {
+   "codes": [
+    "C09AA02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "ace_inhibitor"
+   ]
+  },
+  "bisoprolol": {
+   "codes": [
+    "C07AB07"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "beta_blocker"
+   ]
+  },
+  "furosemide": {
+   "codes": [
+    "C03CA01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "loop_diuretic"
+   ]
+  },
+  "spironolactone": {
+   "codes": [
+    "C03DA01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "mra"
+   ]
+  },
+  "atorvastatin": {
+   "codes": [
+    "C10AA05"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "statins"
+   ]
+  },
+  "dexamethasone": {
+   "codes": [
+    "A01AC02",
+    "C05AA09",
+    "D07AB19",
+    "D07XB05",
+    "D10AA03",
+    "H02AB02",
+    "R01AD03",
+    "S01BA01",
+    "S01CB01",
+    "S02BA06",
+    "S03BA01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "corticosteroids"
+   ]
+  },
+  "potassium": {
+   "codes": [
+    "A12BA01",
+    "B05XA01"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "mineral_supplements",
+    "potassium_supplements"
+   ]
+  },
+  "magnesium": {
+   "codes": [
+    "A02AA02",
+    "A06AD02",
+    "A12CC10"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "mineral_supplements"
+   ]
+  },
+  "amoxicillin": {
+   "codes": [
+    "J01CA04"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "penicillins"
+   ]
+  },
+  "clavulanic_acid": {
+   "codes": [],
+   "via": null,
+   "classIds": null
+  },
+  "pantoprazole": {
+   "codes": [
+    "A02BC02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "ppi"
+   ]
+  },
+  "zolpidem": {
+   "codes": [
+    "N05CF02"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "z_hypnotics"
+   ]
+  },
+  "empagliflozin": {
+   "codes": [
+    "A10BK03"
+   ],
+   "via": "RxNorm (WHO ATC level 5)",
+   "classIds": [
+    "sglt2"
+   ]
+  }
+ },
+ "differencesFromHandCuration": [
+  {
+   "ingredient": "potassium",
+   "handOnly": [],
+   "atcOnly": [
+    "mineral_supplements"
+   ]
+  }
+ ]
+}

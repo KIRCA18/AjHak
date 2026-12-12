@@ -27,7 +27,11 @@ public final class Intents {
             "главобол", "glavobol");
     static final Set<String> IBUPROFEN_PRODUCTS = Set.of("brufen", "nurofen", "ibuprofen");
     static final Set<String> BASELINE_KEYS = Set.of("lab-explain", "abdominal-pain", "brufen-headache",
-            "glucose-high-meal", "chest-pain-emergency");
+            "glucose-high-meal", "chest-pain-emergency", "zolpidem-women", "women-mi-atypical");
+    static final List<String> SLEEP = List.of("золпидем", "zolpidem", "несоница", "валунз", "не можам да спијам");
+    /** Heart-attack signs more common in women: nausea / cold sweat together with jaw or upper-back pain. */
+    static final List<String> MI_WOMEN_A = List.of("гади", "гадење", "ладна пот", "облева", "потам");
+    static final List<String> MI_WOMEN_B = List.of("вилиц", "плешк", "лопатк");
 
     /** "drug" | "record" | "symptom" | "lifestyle" | "general". */
     public static String classify(String message, boolean drugMentioned) {
@@ -43,6 +47,8 @@ public final class Intents {
     public static String fallbackKey(String message, String intent, String productId) {
         String t = norm(message);
         if ((productId != null && IBUPROFEN_PRODUCTS.contains(productId)) || any(t, IBUPROFEN)) return "brufen-headache";
+        if ("zolpidem".equals(productId) || any(t, SLEEP)) return "zolpidem-women";
+        if (any(t, MI_WOMEN_A) && any(t, MI_WOMEN_B)) return "women-mi-atypical";
         if (any(t, CHEST)) return "chest-pain-emergency";
         if (any(t, ABDOMINAL)) return "abdominal-pain";
         if (t.contains("холестерол")) return "missing-data-cholesterol-2018";

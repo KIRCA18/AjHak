@@ -391,6 +391,15 @@ public class ChatOrchestrator implements ChatEngine {
                 }
                 if (!blank(f.leafletQuote())) sb.append(" Упатство за употреба, ").append(nz(f.leafletSection()))
                         .append(": „").append(oneLine(f.leafletQuote())).append("“");
+                if (f.source() != null && !blank(f.source().dataset())) sb.append(" Извор: ").append(f.source().dataset()).append(".");
+                sb.append("\n");
+            }
+        }
+        if (d.sexNotes() != null && !d.sexNotes().isEmpty()) {
+            sb.append("Разлики по пол за овој лек (информативно, не го менуваат статусот; спомнете ги ако се важни за прашањето):\n");
+            for (DrugCheckResult.SexNote n : d.sexNotes()) {
+                sb.append("- ").append(oneLine(n.text()));
+                if (n.source() != null && !blank(n.source().dataset())) sb.append(" (").append(n.source().dataset()).append(")");
                 sb.append("\n");
             }
         }

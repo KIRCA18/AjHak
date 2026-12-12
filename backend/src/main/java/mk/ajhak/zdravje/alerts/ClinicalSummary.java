@@ -44,7 +44,7 @@ public final class ClinicalSummary {
         StringBuilder sb = new StringBuilder();
         sb.append("### ").append("urgent".equals(severity) ? "Итно (urgent)" : "Итна состојба").append(": ").append(title).append("\n\n");
         if (p != null) {
-            sb.append("**Пациент:** ").append(p.fullName());
+            sb.append("F".equalsIgnoreCase(p.sex()) ? "**Пациентка:** " : "**Пациент:** ").append(p.fullName());
             if (p.age() > 0) sb.append(", ").append(p.age()).append(" г.");
             if (p.sex() != null) sb.append(" (").append("M".equalsIgnoreCase(p.sex()) ? "М" : "Ж").append(")");
             if (p.city() != null) sb.append(", ").append(p.city());

@@ -22,6 +22,7 @@ const FACTS: Fact[] = [
   f('F13', 'therapy', 'Аторвастатин', 'Статин за намалување на холестеролот.', '2016-03-01', 'D1', { dose: '20 mg', schedule: '1× дневно, навечер' }),
   f('F14', 'limit', 'Диета со малку сол: до 2000 mg натриум дневно', 'Без досолување, туршија, сувомеснати производи и солени сирења.', '2026-09-23', 'D8'),
   f('F15', 'limit', 'Ограничување на течности: до 1,5 L дневно', 'Вклучувајќи супи, чај, кафе и млеко.', '2026-09-23', 'D8'),
+  f('F17', 'diagnosis', 'Менопаузални тегоби (валунзи, несоница)', 'Постменопауза од 2024; хормонска терапија не е започната до мислење од кардиолог.', '2024-03-01', 'D10', { code: 'N95.1' }),
 ]
 const lab = (code: string, name: string, value: number, unit: string, refRange: string, flag: Lab['flag'], date: string, src: string): Lab => ({ code, name, value, unit, refRange, flag, date, sourceDocId: src })
 const LABS: Lab[] = [
@@ -31,12 +32,15 @@ const LABS: Lab[] = [
   lab('K', 'Калиум', 4.7, 'mmol/L', '3.5–5.1', 'normal', '2026-05-28', 'D5'), lab('K', 'Калиум', 5.1, 'mmol/L', '3.5–5.1', 'normal', '2026-11-20', 'D6'),
   lab('NTproBNP', 'NT-proBNP (оптоварување на срцето)', 980, 'pg/mL', '<125', 'high', '2026-05-28', 'D5'), lab('NTproBNP', 'NT-proBNP (оптоварување на срцето)', 1450, 'pg/mL', '<125', 'high', '2026-11-20', 'D6'),
   lab('LDL', 'LDL-холестерол', 2.4, 'mmol/L', '<3.0', 'normal', '2026-11-20', 'D6'),
+  lab('CREA', 'Креатинин', 99, 'µmol/L', '45–84', 'high', '2026-05-28', 'D5'), lab('CREA', 'Креатинин', 110, 'µmol/L', '45–84', 'high', '2026-11-20', 'D6'),
+  lab('HDL', 'HDL-холестерол („добар“)', 1.1, 'mmol/L', '>1.2', 'low', '2026-11-20', 'D6'),
 ]
 const d = (id: string, typeLabel: string, title: string, date: string, institution: string): DocumentSummary => ({ id, type: 'x', typeLabel, title, date, institution, author: 'д-р (синтетички)', origin: 'seed' })
 const DOCS: DocumentSummary[] = [
   d('D9', 'Специјалистички извештај', 'Специјалистички извештај – нефролог', '2026-11-27', 'ЈЗУ Универзитетска клиника за нефрологија – Скопје'),
   d('D6', 'Лабораториски наод', 'Биохемиски наод – контролни анализи', '2026-11-20', 'ПЗУ Лабораторија „Нова Лаб“ – Скопје'),
   d('D2', 'Специјалистички извештај', 'Специјалистички извештај – кардиолог', '2026-10-15', 'ЈЗУ Универзитетска клиника за кардиологија – Скопје'),
+  d('D10', 'Специјалистички извештај', 'Гинеколошки преглед', '2026-10-14', 'ПЗУ Гинеколошка ординација „Мајка и жена“ – Скопје'),
   d('D7', 'Ехокардиографски наод', 'Трансторакална ехокардиографија', '2026-10-08', 'ЈЗУ Универзитетска клиника за кардиологија – Скопје'),
   d('D1', 'Извештај од матичен лекар', 'Извадок од здравствен картон и упат до кардиолог', '2026-10-05', 'ПЗУ д-р Весна Стојановска – Скопје'),
   d('D3', 'Специјалистички извештај', 'Специјалистички извештај – ендокринолог', '2026-10-01', 'ЈЗУ Клиника за ендокринологија – Скопје'),
@@ -45,7 +49,7 @@ const DOCS: DocumentSummary[] = [
   d('D4', 'Отпусна листа', 'Отпусна листа – Хируршка клиника', '2019-06-15', 'ЈЗУ Универзитетска клиника за дигестивна хирургија – Скопје'),
 ]
 const PROFILE: PatientProfile = {
-  id: 'p-001', fullName: 'Горан Петровски', sex: 'M', dateOfBirth: '1962-04-17', age: 64, city: 'Скопје', heightCm: 176,
+  id: 'p-001', fullName: 'Гордана Петровска', sex: 'F', dateOfBirth: '1973-04-17', age: 53, city: 'Скопје', heightCm: 164,
   primaryDoctor: { name: 'д-р Весна Стојановска', practice: 'ПЗУ д-р Весна Стојановска – Скопје', phone: '02 3 112 457' },
   facts: FACTS, labs: LABS, limits: {}, devices: [{ id: 'cgm-1', kind: 'CGM', label: 'Сензор за глукоза (CGM)', since: '2026-10-01' }],
 }
@@ -89,7 +93,7 @@ function seedJournal() {
   const t = (h: number, m: number, back = 0) => { const x = now(); x.setDate(x.getDate() - back); x.setHours(h, m, 0, 0); return iso(x) }
   const M = { systolic: null, diastolic: null, pulse: null, weightKg: null, glucoseMmol: null }
   journal = [
-    { id: 'j3', ts: t(8, 10), kind: 'measurement', text: 'Утринско мерење', source: 'text', attachments: [], measurements: { ...M, systolic: 138, diastolic: 84, pulse: 66, weightKg: 88.4 } },
+    { id: 'j3', ts: t(8, 10), kind: 'measurement', text: 'Утринско мерење', source: 'text', attachments: [], measurements: { ...M, systolic: 138, diastolic: 84, pulse: 66, weightKg: 77.8 } },
     { id: 'j2', ts: t(7, 40), kind: 'meal', text: 'Овесна каша со јаболко, чај без шеќер', source: 'voice', attachments: [], measurements: M },
     { id: 'j1', ts: t(20, 30, 1), kind: 'symptom', text: 'Малку отечени глуждови навечер', source: 'text', attachments: [], measurements: M },
   ]

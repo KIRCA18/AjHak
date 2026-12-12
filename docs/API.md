@@ -27,17 +27,23 @@ interface ClinicalDocument extends DocumentSummary { content: string /* markdown
 interface Citation { docId: string; typeLabel: string; title: string; date: string; snippet: string; score: number; }
 
 type DrugStatus = "ok" | "caution" | "avoid" | "unknown";
-interface DrugFinding { ruleId: string; type: "contraindication"|"interaction"|"allergy"|"lab";
+// Which external dataset decided or backs a finding (DDInter 2.0, openFDA label, AwareDX, FDA notice, cited study).
+interface Source { dataset: string; ref: string|null; url: string|null; quote: string|null; }
+interface DrugFinding { ruleId: string; type: "contraindication"|"interaction"|"allergy"|"lab"|"sex";
   severity: "high"|"moderate"|"low"; title: string; explanation: string;
-  patientFact: { factId: string|null; kind: string; label: string; sourceDocId: string|null };
-  leafletSection: string; leafletQuote: string; }
-interface GraphNode { id: string; label: string; kind: "product"|"ingredient"|"class"|"diagnosis"|"therapy"|"allergy"|"lab"; }
+  patientFact: { factId: string|null; kind: string /* … | "sex" */; label: string; sourceDocId: string|null };
+  leafletSection: string|null; leafletQuote: string|null;
+  source?: Source|null; }   // ruleId "DDI-<a>-<b>" = generic DDInter interaction; "S…" = sex rule
+// How the drug acts differently for the patient's sex (openFDA label, % women in trials, AwareDX). Never changes status.
+interface SexNote { text: string; source: Source|null; }
+interface GraphNode { id: string; label: string; kind: "product"|"ingredient"|"class"|"diagnosis"|"therapy"|"allergy"|"lab"|"sex"; }
 interface GraphEdge { from: string; to: string; kind: "contains"|"is_a"|"conflicts"|"caution"|"ok"; label?: string; }
 interface DrugCheckResult { query: string;
   product: { id: string; brand: string; form: string; ingredients: {id:string;name:string}[] } | null;
   status: DrugStatus; findings: DrugFinding[];
   alternatives: { productId: string; brand: string; note: string }[];
-  graph: { nodes: GraphNode[]; edges: GraphEdge[] }; }
+  graph: { nodes: GraphNode[]; edges: GraphEdge[] };
+  sexNotes?: SexNote[]; }
 
 interface EmergencyPayload { alertId: string; ruleId: string; severity: "emergency"|"urgent";
   title: string; guidance: string[]; callNumbers: { number: string; label: string }[];  // 194 Брза помош, 112

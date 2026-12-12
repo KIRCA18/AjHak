@@ -1,5 +1,5 @@
 import { Suspense, lazy, useMemo, useState } from 'react'
-import type { DrugCheckResult } from '../../api/types'
+import type { DrugCheckResult, Source } from '../../api/types'
 import { Spinner } from '../../components/shared/Spinner'
 import { DrugPath } from './DrugPath'
 import { STATUS_SURFACE, buildChains, headline } from './drugModel'
@@ -18,12 +18,22 @@ function StatusIcon({ status }: { status: DrugCheckResult['status'] }) {
   )
 }
 
+/** One quiet line: which dataset decided, linked; the original wording sits in the tooltip. */
+function SourceLine({ source }: { source: Source }) {
+  const label = source.url
+    ? <a href={source.url} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">{source.dataset}</a>
+    : source.dataset
+  return <p className="mt-1 text-xs text-ink-soft" title={source.quote ?? undefined}>Извор: {label}</p>
+}
+
 /**
  * Deterministic drug check result: plain headline, the path to your record, what to do.
  * The per-finding explanations (the answer below repeats them), leaflet quotes and the graph stay behind "Детали".
  */
 export function DrugCheckCard({ result }: { result: DrugCheckResult }) {
   const [details, setDetails] = useState(false)
+  const [allNotes, setAllNotes] = useState(false)
+  const sexNotes = result.sexNotes ?? []
   const chains = useMemo(() => buildChains(result), [result])
   const hasDetails = result.findings.length > 0 || result.graph.nodes.length > 0
 
@@ -61,8 +71,25 @@ export function DrugCheckCard({ result }: { result: DrugCheckResult }) {
                   {f.leafletQuote && (
                     <p className="mt-1 font-serif leading-relaxed text-ink-soft">Од упатството за употреба, {f.leafletSection}: „{f.leafletQuote}“</p>
                   )}
+                  {f.source && <SourceLine source={f.source} />}
                 </div>
               ))}
+              {sexNotes.length > 0 && (
+                <div className="text-sm">
+                  <p className="font-semibold text-ink">Разлики меѓу жените и мажите</p>
+                  <ul className="mt-1 space-y-2">
+                    {(allNotes ? sexNotes : sexNotes.slice(0, 2)).map(n => (
+                      <li key={n.text} className="text-ink">{n.text}{n.source && <SourceLine source={n.source} />}</li>
+                    ))}
+                  </ul>
+                  {sexNotes.length > 2 && (
+                    <button type="button" onClick={() => setAllNotes(s => !s)} aria-expanded={allNotes}
+                      className="mt-1 text-sm font-medium text-stamp underline-offset-4 hover:underline">
+                      {allNotes ? 'Прикажи помалку' : 'Прикажи повеќе'}
+                    </button>
+                  )}
+                </div>
+              )}
               {result.alternatives.filter(a => a.note).map(a => (
                 <p key={a.productId} className="text-sm text-ink-soft"><span className="text-ink">{a.brand}:</span> {a.note}</p>
               ))}

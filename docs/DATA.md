@@ -4,15 +4,17 @@ All seed data is **synthetic**. It is loaded by the backend at startup (classpat
 All user-facing text is **Macedonian Cyrillic**. Medical source documents intentionally contain Latin / clinical terminology
 (the assistant's job is to explain it in plain Macedonian). IDs are ASCII.
 
-Document IDs: `D1`…`D9`. Fact IDs: `F1`…. Ingredient/class/product IDs: lowercase ASCII slugs.
+Document IDs: `D1`…`D10`. Fact IDs: `F1`…. Ingredient/class/product IDs: lowercase ASCII slugs.
 Dates: ISO `YYYY-MM-DD`. "Today" in the demo world is **2026-12-11**.
 
 ## `data/patient.json`
+The demo patient is a **woman**: Гордана Петровска, 53. Most drugs were tested mainly on men, and women differ in
+reference ranges, drug exposure, side effects and heart-attack symptoms; the persona makes those differences visible.
 ```jsonc
 {
   "id": "p-001",
-  "fullName": "Горан Петровски",
-  "sex": "M",
+  "fullName": "Гордана Петровска",
+  "sex": "F",
   "dateOfBirth": "1962-04-17",
   "city": "Скопје",
   "heightCm": 176,
@@ -49,11 +51,14 @@ Dates: ISO `YYYY-MM-DD`. "Today" in the demo world is **2026-12-11**.
 Required facts (at minimum): T2DM (E11), heart failure with reduced EF ~35% (I50.2), hypertension (I10),
 **appendectomy 2019** (surgery, `excludes: ["апендицитис"]`, `excludeTerms` with MK + Latin variants:
 "апендицитис", "воспаление на слепото црево", "слепо црево", "appendicitis", "апендикс" …), **penicillin allergy**
-(classId `penicillins`), therapy facts for every active prescription, and a `limit` fact for the low-sodium diet.
+(classId `penicillins`), therapy facts for every active prescription, and a `limit` fact for the low-sodium diet, plus **F17 menopause symptoms** (`N95.1`, hot flashes and insomnia since 2024, source D10).
 
 Therapy: Глукофаж (metformin) 1000 mg 2×; Еналаприл (enalapril) 10 mg 2×; Бисопролол (bisoprolol) 5 mg 1×;
 Фуросемид (furosemide) 40 mg 1× наутро; Спиронолактон (spironolactone) 25 mg 1×; Аторвастатин (atorvastatin) 20 mg навечер.
 Labs must make the story consistent: eGFR ≈ 52 (CKD G3a), K+ ≈ 5.1 (upper normal → hyperkalemia risk with K+ supplements), HbA1c 8.1.
+Use **female reference ranges**: creatinine 45–84 µmol/L (99 → 110), Hb 120–150 g/L (126 → 122, normal), HDL > 1.2 mmol/L
+(1.1 = low). eGFR must match creatinine under CKD-EPI 2021 for female sex and the age at the lab date
+(`PatientRecordTest.seedEgfrMatchesCkdEpi2021`); with the male equation the same creatinine would read about 69, not 52.
 
 ## `data/documents/D*.md`
 Markdown with YAML front-matter. 8–9 realistic Macedonian clinical documents, 150–450 words each.
@@ -72,10 +77,16 @@ author: д-р …
 Required set: D1 GP summary / allergy record; D2 cardiology report (HFrEF, NYHA II, EF 35%);
 D3 endocrinology report (T2DM, metformin, diet); D4 surgical discharge (appendectomia 2019);
 D5 lab panel 2026-05; D6 lab panel 2026-11 (latest); D7 echocardiography; D8 ER visit / HF decompensation discharge
-(furosemide titration, low-sodium + fluid limit); D9 (optional) ophthalmology or nephrology note.
+(furosemide titration, low-sodium + fluid limit); D9 nephrology note; D10 gynecology note (postmenopause, hot flashes,
+insomnia, HRT deferred until cardiology, lower sleep-medicine doses for women, DEXA).
 Each document must be internally consistent with `patient.json`.
 
 ## `data/medications.json` — the medication knowledge graph
+The ontology behind the drug check (drug classes, interaction severity, label evidence and sex differences) is no longer
+hand-written: it lives in `data/ontology/`, generated offline by `tools/ontology/build_ontology.py` from WHO ATC (via NLM
+RxClass), DDInter 2.0, openFDA drug labels and AwareDX (sex-specific adverse events from FAERS); see
+`data/ontology/SOURCES.md`. `medications.json` keeps the Macedonian market brands and the Macedonian wording.
+
 ```jsonc
 {
   "classes":     [ { "id": "nsaid", "name": "НСАИЛ (нестероидни антиинфламаторни лекови)", "parentId": null } ],
@@ -124,10 +135,11 @@ Categories: chest pain/pressure (esp. radiating to arm/jaw/back), sudden severe 
 stroke signs (FAST: face droop, arm weakness, speech), fainting/loss of consciousness, severe hypoglycemia symptoms
 (confusion, sweating + shaking with low sugar), very high sugar with vomiting/confusion, sudden weight gain ≥2 kg in
 2–3 days with swelling and breathlessness (`severity: "urgent"`), blood in vomit/stool. Also add `negativePatterns`
-per entry where useful (e.g. "немам болка во градите").
+per entry where useful (e.g. "немам болка во градите"). `mi_women_atypical` covers heart attack as women often present it:
+nausea or cold sweat together with jaw, between-the-shoulder-blades, upper-abdomen pain or breathlessness.
 
 ## `data/journal-seed.json`
-~25 entries over the last 10 days (meals, symptoms, BP, weight, notes), schema = `JournalEntry` in `docs/API.md`
+~25 entries (weights around 78 kg, a few hot-flash and sleep notes) over the last 10 days (meals, symptoms, BP, weight, notes), schema = `JournalEntry` in `docs/API.md`
 (`source: "text"`). Include a subtle 1.4 kg weight rise and two evening glucose highs after carb-heavy dinners so briefs
 have something to say.
 

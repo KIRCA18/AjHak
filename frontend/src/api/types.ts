@@ -26,13 +26,18 @@ export interface ClinicalDocument extends DocumentSummary { content: string }
 export interface Citation { docId: string; typeLabel: string; title: string; date: string; snippet: string; score: number }
 
 export type DrugStatus = 'ok' | 'caution' | 'avoid' | 'unknown'
+/** External dataset entry behind a finding: DDInter 2.0, an openFDA label, AwareDX, an FDA notice or a cited study. */
+export interface Source { dataset: string; ref: string | null; url: string | null; quote: string | null }
 export interface DrugFinding {
-  ruleId: string; type: 'contraindication' | 'interaction' | 'allergy' | 'lab'
+  ruleId: string; type: 'contraindication' | 'interaction' | 'allergy' | 'lab' | 'sex'
   severity: 'high' | 'moderate' | 'low'; title: string; explanation: string
   patientFact: { factId: string | null; kind: string; label: string; sourceDocId: string | null }
-  leafletSection: string; leafletQuote: string
+  leafletSection: string | null; leafletQuote: string | null
+  source?: Source | null
 }
-export interface GraphNode { id: string; label: string; kind: 'product' | 'ingredient' | 'class' | 'diagnosis' | 'therapy' | 'allergy' | 'lab' }
+/** How the drug is known to act differently for the patient's sex. Informational: never changes the status. */
+export interface SexNote { text: string; source: Source | null }
+export interface GraphNode { id: string; label: string; kind: 'product' | 'ingredient' | 'class' | 'diagnosis' | 'therapy' | 'allergy' | 'lab' | 'sex' }
 export interface GraphEdge { from: string; to: string; kind: 'contains' | 'is_a' | 'conflicts' | 'caution' | 'ok'; label?: string }
 export interface DrugCheckResult {
   query: string
@@ -40,6 +45,7 @@ export interface DrugCheckResult {
   status: DrugStatus; findings: DrugFinding[]
   alternatives: { productId: string; brand: string; note: string }[]
   graph: { nodes: GraphNode[]; edges: GraphEdge[] }
+  sexNotes?: SexNote[]
 }
 
 export interface EmergencyPayload {

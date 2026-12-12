@@ -5,10 +5,13 @@ import mk.ajhak.zdravje.api.DrugCheckResult.Alternative;
 import mk.ajhak.zdravje.api.DrugCheckResult.Graph;
 import mk.ajhak.zdravje.api.DrugCheckResult.GraphEdge;
 import mk.ajhak.zdravje.api.DrugCheckResult.GraphNode;
+import mk.ajhak.zdravje.api.DrugCheckResult.SexNote;
 import mk.ajhak.zdravje.api.DrugFinding;
 import mk.ajhak.zdravje.api.DrugFinding.PatientFactRef;
 import mk.ajhak.zdravje.api.Fact;
 import mk.ajhak.zdravje.api.Lab;
+import mk.ajhak.zdravje.api.Source;
+import mk.ajhak.zdravje.knowledge.MedicationGraph.DdiPair;
 import mk.ajhak.zdravje.knowledge.MedicationGraph.Ingredient;
 import mk.ajhak.zdravje.knowledge.MedicationGraph.Product;
 import mk.ajhak.zdravje.knowledge.MedicationGraph.Ref;
@@ -28,7 +31,8 @@ import java.util.Set;
 
 /**
  * Deterministic drug check: product → ingredients → classes (+ parents), every rule evaluated against the patient's
- * facts and latest labs. "Vezilka speaks, the rules decide."
+ * facts, latest labs and sex. "Vezilka speaks, the rules decide." The external ontology decides where it has data:
+ * WHO ATC the classes, DDInter 2.0 the interaction severities, openFDA labels the evidence, AwareDX the sex notes.
  */
 @Service
 public class GraphDrugCheckService implements DrugCheckService {
@@ -127,7 +131,7 @@ public class GraphDrugCheckService implements DrugCheckService {
         List<Alternative> alts = ("avoid".equals(ev.status) || "caution".equals(ev.status))
                 ? alternatives(product.get(), ev) : List.of();
         return new DrugCheckResult(q, toDto(product.get()), ev.status, ev.findings, alts,
-                new Graph(List.copyOf(ev.nodes.values()), ev.edges));
+                new Graph(List.copyOf(ev.nodes.values()), ev.edges), sexNotes(product.get()));
     }
 
     // ---------------------------------------------------------------- resolution
@@ -163,6 +167,7 @@ public class GraphDrugCheckService implements DrugCheckService {
 
     static final class Evaluation {
         String status;
+        boolean ownTherapy;
         final List<DrugFinding> findings = new ArrayList<>();
         final Map<String, GraphNode> nodes = new LinkedHashMap<>();
         final List<GraphEdge> edges = new ArrayList<>();
@@ -206,7 +211,11 @@ public class GraphDrugCheckService implements DrugCheckService {
         }
 
         List<Fact> facts = patient.facts();
+        Set<String> therapyIngredients = new HashSet<>();
+        for (Fact f : facts) if ("therapy".equals(f.kind()) && f.ingredientId() != null) therapyIngredients.add(f.ingredientId());
+        ev.ownTherapy = !ev.ingredientIds.isEmpty() && therapyIngredients.containsAll(ev.ingredientIds);
         Set<String> seen = new HashSet<>();
+        Set<String> interactionFacts = new HashSet<>();
         for (Rule r : graph.rules()) {
             if (r.subject() == null || r.target() == null) continue;
             String subjectNode = subjectNode(r.subject(), ev);
@@ -219,15 +228,62 @@ public class GraphDrugCheckService implements DrugCheckService {
                 latestLab(t.code()).filter(l -> compare(l.value(), t.op(), t.value())).ifPresent(l -> {
                     String labNode = "lab:" + l.code();
                     ev.node(labNode, labLabel(l), "lab");
-                    addFinding(ev, seen, r, new PatientFactRef(null, "lab", labLabel(l), l.sourceDocId()), subjectNode, labNode);
+                    addFinding(ev, seen, r, new PatientFactRef(null, "lab", labLabel(l), l.sourceDocId()), subjectNode,
+                            labNode, evidence(r));
                 });
+                continue;
+            }
+            if ("sex".equals(tk)) {
+                String sex = patient.profile().sex();
+                if (sex != null && t.code() != null && sex.equalsIgnoreCase(t.code())) {
+                    boolean f = "F".equalsIgnoreCase(sex);
+                    String sexNode = "sex:" + sex.toUpperCase(Locale.ROOT);
+                    ev.node(sexNode, f ? "Жена" : "Маж", "sex");
+                    addFinding(ev, seen, r, new PatientFactRef(null, "sex", f ? "Женски пол" : "Машки пол", null),
+                            subjectNode, sexNode, evidence(r));
+                }
                 continue;
             }
             for (Fact f : facts) {
                 if (!targetMatches(type, t, tk, f, ev)) continue;
                 String factNode = "fact:" + f.id();
                 ev.node(factNode, f.label(), nodeKind(f.kind()));
-                addFinding(ev, seen, r, ref(f), subjectNode, factNode);
+                Rule rule = r;
+                Source source = evidence(r);
+                if ("interaction".equals(type)) {
+                    interactionFacts.add(f.id());
+                    // DDInter decides the severity of a pairwise interaction, unless the rule cites its own source
+                    // (e.g. the three-drug "triple whammy", which a pairwise database cannot express)
+                    Optional<DdiPair> ddi = strongestDdi(r.subject(), ev, f.ingredientId());
+                    if (r.source() == null && ddi.isPresent()) {
+                        rule = r.with(severityOf(ddi.get().level()), r.explanation());
+                        source = ddiSource(ddi.get());
+                    }
+                    if (ev.ownTherapy) rule = rule.with("low", ownTherapyNote(f, ddi.orElse(null)));
+                }
+                addFinding(ev, seen, rule, ref(f), subjectNode, factNode, source);
+            }
+        }
+
+        // every other DDInter interaction with the patient's current therapy (generic wording, DDInter's level)
+        for (String ing : ev.ingredientIds) {
+            for (Fact f : facts) {
+                if (!"therapy".equals(f.kind()) || f.ingredientId() == null || ev.ingredientIds.contains(f.ingredientId())
+                        || interactionFacts.contains(f.id())) continue;
+                Optional<DdiPair> ddi = graph.ddinter(ing, f.ingredientId());
+                if (ddi.isEmpty() || severityOf(ddi.get().level()) == null) continue;
+                String ingName = graph.ingredient(ing).map(MedicationGraph::displayName).orElse(ing);
+                String level = levelMk(ddi.get().level());
+                String explanation = ev.ownTherapy ? ownTherapyNote(f, ddi.get())
+                        : "Меѓународната база за заемни дејства DDInter го означува дејството меѓу " + ingName + " и "
+                        + f.label() + " како " + level + ". Прашајте го фармацевтот или лекарот дали смеете да ги земате "
+                        + "заедно и на што треба да внимавате.";
+                Rule generic = new Rule("DDI-" + ing + "-" + f.ingredientId(), "interaction", null, null,
+                        ev.ownTherapy ? "low" : severityOf(ddi.get().level()),
+                        "Заемно дејство со " + f.label() + " (" + level + ")", explanation, null, null);
+                String factNode = "fact:" + f.id();
+                ev.node(factNode, f.label(), nodeKind(f.kind()));
+                addFinding(ev, seen, generic, ref(f), "ing:" + ing, factNode, ddiSource(ddi.get()));
             }
         }
 
@@ -249,7 +305,7 @@ public class GraphDrugCheckService implements DrugCheckService {
                             + "и може да предизвика алергиска реакција. Не го земајте и кажете му на лекарот или фармацевтот за алергијата.",
                     "Не смеете да го земате овој лек",
                     "Не смеете да го земате лекот ако сте алергични на некоја од состојките или на сродни лекови.");
-            addFinding(ev, seen, implicit, ref(f), subj, factNode);
+            addFinding(ev, seen, implicit, ref(f), subj, factNode, graph.labelEvidence("R12").orElse(null));
         }
 
         // the patient's own therapy: show it as such
@@ -310,17 +366,107 @@ public class GraphDrugCheckService implements DrugCheckService {
         }
     }
 
-    private void addFinding(Evaluation ev, Set<String> seen, Rule r, PatientFactRef ref, String from, String to) {
+    private void addFinding(Evaluation ev, Set<String> seen, Rule r, PatientFactRef ref, String from, String to,
+                            Source source) {
         if (!seen.add(r.id() + "|" + (ref.factId() != null ? ref.factId() : ref.label()))) return;
         String severity = r.severity() == null ? "moderate" : r.severity();
         ev.findings.add(new DrugFinding(r.id(), r.type(), severity, r.title(), r.explanation(), ref,
-                r.leafletSection(), r.leafletQuote()));
+                r.leafletSection(), r.leafletQuote(), source));
         String kind = switch (severity) {
             case "high" -> "conflicts";
             case "moderate" -> "caution";
             default -> "ok";
         };
         ev.edge(from, to, kind, r.title());
+    }
+
+    // ---------------------------------------------------------------- external evidence
+
+    /** The rule's own cited source, else the openFDA label sentence the generator matched to it. */
+    private Source evidence(Rule r) {
+        return r.source() != null ? r.source() : graph.labelEvidence(r.id()).orElse(null);
+    }
+
+    /** Strongest graded DDInter pair between the product's ingredients that match the rule subject and a therapy. */
+    private Optional<DdiPair> strongestDdi(Ref subject, Evaluation ev, String therapyIngredient) {
+        DdiPair best = null;
+        for (String ing : ev.ingredientIds) {
+            boolean matches = "ingredient".equals(subject.kind()) ? ing.equals(subject.id())
+                    : graph.classClosure(ing).contains(subject.id());
+            if (!matches) continue;
+            Optional<DdiPair> p = graph.ddinter(ing, therapyIngredient);
+            if (p.isEmpty() || severityOf(p.get().level()) == null) continue;
+            if (best == null || severityRank(severityOf(p.get().level())) < severityRank(severityOf(best.level()))) best = p.get();
+        }
+        return Optional.ofNullable(best);
+    }
+
+    /** DDInter level → finding severity; "Unknown" (interaction listed, not graded) → null: no finding. */
+    static String severityOf(String level) {
+        return switch (level == null ? "" : level) {
+            case "Major" -> "high";
+            case "Moderate" -> "moderate";
+            case "Minor" -> "low";
+            default -> null;
+        };
+    }
+
+    static String levelMk(String level) {
+        return switch (level == null ? "" : level) {
+            case "Major" -> "сериозно";
+            case "Moderate" -> "умерено";
+            case "Minor" -> "благо";
+            default -> "неоценето";
+        };
+    }
+
+    private static Source ddiSource(DdiPair p) {
+        return new Source("DDInter 2.0", String.join(" × ", p.ddinterIds() == null ? List.of() : p.ddinterIds()),
+                "https://ddinter2.scbdd.com/", "Level: " + p.level());
+    }
+
+    /** Both drugs are already prescribed together: the doctor knows, so it is information, never "avoid". */
+    private static String ownTherapyNote(Fact other, DdiPair ddi) {
+        String level = ddi == null ? "" : " (DDInter: " + levelMk(ddi.level()) + ")";
+        return "Овој лек ви е препишан заедно со " + other.label() + level + ". Вашиот лекар го знае ова заемно дејство и "
+                + "го следи преку контролите (притисок, калиум, бубрежна функција). Не ја менувајте терапијата на своја рака.";
+    }
+
+    // ---------------------------------------------------------------- sex differences
+
+    static final String AWAREDX_URL = "https://doi.org/10.1016/j.patter.2020.100108";
+
+    /** What is known about this drug acting differently for the patient's sex. Informational, never changes status. */
+    List<SexNote> sexNotes(Product p) {
+        String sex = patient.profile().sex();
+        if (sex == null || (!"F".equalsIgnoreCase(sex) && !"M".equalsIgnoreCase(sex))) return List.of();
+        boolean female = "F".equalsIgnoreCase(sex);
+        List<SexNote> out = new ArrayList<>();
+        for (String ing : p.ingredientIds()) {
+            Optional<MedicationGraph.SexProfile> sp = graph.sexProfile(ing);
+            if (sp.isEmpty()) continue;
+            String name = graph.ingredient(ing).map(MedicationGraph::displayName).orElse(ing);
+            List<MedicationGraph.LabelStatement> statements = sp.get().labelStatements() == null ? List.of() : sp.get().labelStatements();
+            statements.stream().filter(s -> "difference".equals(s.kind())).findFirst().ifPresent(s -> out.add(new SexNote(
+                    "Упатството на FDA за " + name + " наведува разлика меѓу жените и мажите.",
+                    new Source("openFDA drug label (" + s.section() + ")", s.setId(), s.url(), s.quote()))));
+            for (MedicationGraph.SexSignal s : sp.get().awaredx() == null ? List.<MedicationGraph.SexSignal>of() : sp.get().awaredx()) {
+                if (!sex.equalsIgnoreCase(s.sex())) continue;
+                out.add(new SexNote((female ? "Жените" : "Мажите") + " што земаат " + name + " почесто пријавуваат "
+                        + s.eventMk() + " (околу " + JsonPatientRecordService.num(s.ror()) + " пати почесто во пријавите до FDA).",
+                        new Source("AwareDX (FDA FAERS)", s.event(), AWAREDX_URL,
+                                "log(ROR) " + s.logRor() + ", 95% CI " + s.ciLow() + " – " + s.ciHigh())));
+            }
+            List<Double> pct = sp.get().trialWomenPct() == null ? List.of() : sp.get().trialWomenPct();
+            if (!pct.isEmpty()) {
+                String range = pct.size() == 1 ? JsonPatientRecordService.num(pct.getFirst())
+                        : JsonPatientRecordService.num(pct.getFirst()) + "–" + JsonPatientRecordService.num(pct.getLast());
+                String url = statements.isEmpty() ? null : statements.getFirst().url();
+                out.add(new SexNote("Во студиите опишани во упатството за " + name + " учествувале " + range + "% жени.",
+                        new Source("openFDA drug label (clinical studies)", null, url, null)));
+            }
+        }
+        return out.size() > 6 ? List.copyOf(out.subList(0, 6)) : out;
     }
 
     private Optional<Lab> latestLab(String code) {

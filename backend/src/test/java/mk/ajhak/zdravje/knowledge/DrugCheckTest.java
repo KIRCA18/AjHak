@@ -2,12 +2,15 @@ package mk.ajhak.zdravje.knowledge;
 
 import mk.ajhak.zdravje.api.DrugCheckResult;
 import mk.ajhak.zdravje.api.DrugFinding;
+import mk.ajhak.zdravje.api.Fact;
+import mk.ajhak.zdravje.api.PatientProfile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,10 +81,15 @@ class DrugCheckTest {
     void ownTherapyIsNeverAvoid() {
         DrugCheckResult r = drugs.check("Глукофаж");
         assertThat(r.status()).isEqualTo("ok");
-        assertThat(r.findings()).extracting(DrugFinding::ruleId).containsExactly("R15"); // eGFR 52 < 60, info only
+        assertThat(r.findings()).extracting(DrugFinding::ruleId).contains("R15"); // eGFR 52 < 60, info only
+        // DDInter lists metformin interactions with her other prescriptions: shown, but only as information
+        assertThat(r.findings()).allMatch(f -> "low".equals(f.severity()));
         assertThat(r.graph().edges()).anyMatch(e -> e.kind().equals("ok") && e.to().equals("fact:F8"));
         for (String own : List.of("enalapril", "bisoprolol", "furosemide", "spironolactone", "atorvastatin")) {
-            assertThat(drugs.check(own).status()).as(own).isNotEqualTo("avoid");
+            DrugCheckResult o = drugs.check(own);
+            assertThat(o.status()).as(own).isEqualTo("ok");
+            // enalapril × spironolactone is "Major" in DDInter, but her doctor prescribed both: never alarming
+            assertThat(o.findings()).as(own).allMatch(f -> "low".equals(f.severity()));
         }
     }
 
@@ -91,7 +99,7 @@ class DrugCheckTest {
             "kafetin_cold,avoid", "kalivit,avoid", "magnesium_potassium,avoid", "ospamox,avoid", "amoksiklav,avoid",
             "kafetin,caution", "analgin,caution", "panadol_extra,caution", "dexamethasone,caution",
             "panadol,ok", "panosen,ok", "glucophage,ok", "enalapril,ok", "bisoprolol,ok", "furosemide,ok",
-            "spironolactone,ok", "atorvastatin,ok", "pantoprazole,ok"})
+            "spironolactone,ok", "atorvastatin,ok", "pantoprazole,caution", "zolpidem,caution", "lunata,caution", "jardiance,caution"})
     void expectedStatusPerProduct(String id, String status) {
         DrugCheckResult r = drugs.check(id);
         assertThat(r.product().id()).isEqualTo(id);
@@ -173,9 +181,70 @@ class DrugCheckTest {
 
     @ParameterizedTest
     @CsvSource({"Бруфенот,avoid", "nurofen forte,avoid", "Нурофенот,avoid", "диклофенак,avoid", "Аугментин,avoid",
-            "Конкор,ok", "Лазикс,ok", "Контролок,ok", "калиум хлорид,avoid", "метамизол,caution", "caffetin,caution",
+            "Конкор,ok", "Лазикс,ok", "Контролок,caution", "калиум хлорид,avoid", "метамизол,caution", "caffetin,caution",
             "Xyzal,unknown", "Кетонал,unknown"})
     void brandVariantsAndUnknowns(String q, String status) {
         assertThat(drugs.check(q).status()).as(q).isEqualTo(status);
+    }
+
+    // ------------------------------------------------------------------ external ontology and sex differences
+
+    @Test
+    void ddinterDecidesPairwiseSeverityWithSource() {
+        DrugCheckResult kalivit = drugs.check("Каливит");
+        DrugFinding r8 = kalivit.findings().stream().filter(f -> "R8".equals(f.ruleId())).findFirst().orElseThrow();
+        assertThat(r8.severity()).isEqualTo("high"); // DDInter: potassium chloride × enalapril = Major
+        assertThat(r8.source().dataset()).isEqualTo("DDInter 2.0");
+
+        DrugCheckResult brufen = drugs.check("Бруфен");
+        DrugFinding r2 = brufen.findings().stream().filter(f -> "R2".equals(f.ruleId())).findFirst().orElseThrow();
+        assertThat(r2.severity()).isEqualTo("moderate"); // DDInter: ibuprofen × enalapril = Moderate
+        DrugFinding r3 = brufen.findings().stream().filter(f -> "R3".equals(f.ruleId())).findFirst().orElseThrow();
+        assertThat(r3.severity()).isEqualTo("high"); // three-drug rule keeps its cited study
+        assertThat(r3.source().url()).contains("bmj.e8525");
+        assertThat(brufen.findings()).allMatch(f -> f.source() != null);
+    }
+
+    @Test
+    void ungradedDdinterPairsAddNothing() {
+        DrugCheckResult r = drugs.check("Панадол"); // acetaminophen × her drugs: DDInter "Unknown" only
+        assertThat(r.status()).isEqualTo("ok");
+        assertThat(r.findings()).isEmpty();
+    }
+
+    @Test
+    void zolpidemForAWomanCarriesTheLowerDose() {
+        DrugCheckResult r = drugs.check("Не можам да спијам од валунзите, може ли Золпидем?");
+        assertThat(r.product().id()).isEqualTo("zolpidem");
+        assertThat(r.status()).isEqualTo("caution");
+        DrugFinding s1 = r.findings().stream().filter(f -> "S1".equals(f.ruleId())).findFirst().orElseThrow();
+        assertThat(s1.type()).isEqualTo("sex");
+        assertThat(s1.patientFact().kind()).isEqualTo("sex");
+        assertThat(s1.title()).contains("5 mg");
+        assertThat(s1.source()).isNotNull();
+        assertThat(r.graph().nodes()).anyMatch(n -> n.id().equals("sex:F") && n.kind().equals("sex"));
+        assertThat(r.sexNotes()).isNotEmpty();
+    }
+
+    @Test
+    void sexRulesFollowThePatientsSex() {
+        GraphDrugCheckService forMan = new GraphDrugCheckService(
+                new MedicationGraph(Fixtures.MAPPER, Fixtures.data("medications.json")), asMan(Fixtures.patient()));
+        DrugCheckResult r = forMan.check("Золпидем");
+        assertThat(r.findings()).noneMatch(f -> "sex".equals(f.type()));
+        assertThat(r.graph().nodes()).noneMatch(n -> n.id().startsWith("sex:"));
+        assertThat(r.sexNotes()).noneMatch(n -> n.text().startsWith("Жените"));
+    }
+
+    private static PatientRecordService asMan(PatientRecordService p) {
+        PatientProfile w = p.profile();
+        PatientProfile m = new PatientProfile(w.id(), w.fullName(), "M", w.dateOfBirth(), w.age(), w.city(), w.heightCm(),
+                w.primaryDoctor(), w.facts(), w.labs(), w.limits(), w.devices());
+        return new PatientRecordService() {
+            public PatientProfile profile() { return m; }
+            public List<Fact> facts() { return p.facts(); }
+            public Optional<Fact> fact(String id) { return p.fact(id); }
+            public String factSheet() { return p.factSheet(); }
+        };
     }
 }

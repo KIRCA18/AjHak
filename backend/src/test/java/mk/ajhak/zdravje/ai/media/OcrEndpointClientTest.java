@@ -25,8 +25,8 @@ class OcrEndpointClientTest {
     @Test
     void joinsPageMarkdownAndSkipsEmptyPages() {
         String text = OcrEndpointClient.pagesText(json.readTree(
-                "{\"pages\":[{\"index\":0,\"markdown\":\"Пациент: Горан\\n\"},{\"index\":1,\"markdown\":\"  \"},{\"index\":2,\"markdown\":\"Калиум: 4,8\"}]}"));
-        assertEquals("Пациент: Горан\n\nКалиум: 4,8", text);
+                "{\"pages\":[{\"index\":0,\"markdown\":\"Пациентка: Гордана\\n\"},{\"index\":1,\"markdown\":\"  \"},{\"index\":2,\"markdown\":\"Калиум: 4,8\"}]}"));
+        assertEquals("Пациентка: Гордана\n\nКалиум: 4,8", text);
     }
 
     @Test

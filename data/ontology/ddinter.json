@@ -1,0 +1,1299 @@
+{
+ "source": "DDInter 2.0 (Xiong et al., Nucleic Acids Research 2025)",
+ "url": "https://ddinter2.scbdd.com/",
+ "license": "CC BY-NC-SA 4.0",
+ "pairs": [
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "amoxicillin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "atorvastatin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "bisoprolol",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "caffeine",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter263"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "dexamethasone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "diclofenac",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "enalapril",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "furosemide",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "ibuprofen",
+   "level": "Major",
+   "ddinterIds": [
+    "DDInter20",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "magnesium",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1119",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "metformin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "pantoprazole",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "spironolactone",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "acetylsalicylic_acid",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter20"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "atorvastatin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "bisoprolol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "dexamethasone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "diclofenac",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter537",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "enalapril",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter638",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "furosemide",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter790",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "ibuprofen",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter83",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "metformin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "spironolactone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "amoxicillin",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter83"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "bisoprolol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "dexamethasone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "diclofenac",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "enalapril",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "furosemide",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "ibuprofen",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "metformin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter133"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "pantoprazole",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter1388"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter14"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter1497"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "spironolactone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter1707"
+   ]
+  },
+  {
+   "a": "atorvastatin",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter133",
+    "DDInter1970"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "codeine",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter429"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "dexamethasone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "diclofenac",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "empagliflozin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter636"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "enalapril",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "furosemide",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "ibuprofen",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter216",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "magnesium",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter1119",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "metformin",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "pseudoephedrine",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1545",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "bisoprolol",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter216"
+   ]
+  },
+  {
+   "a": "caffeine",
+   "b": "ibuprofen",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter263",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "caffeine",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter263"
+   ]
+  },
+  {
+   "a": "caffeine",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter263"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "codeine",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter362",
+    "DDInter429"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "dexamethasone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter362",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "dextromethorphan",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter362",
+    "DDInter527"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "diclofenac",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter362",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "furosemide",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter362",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "ibuprofen",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter362",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter362"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "potassium",
+   "level": "Major",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter362"
+   ]
+  },
+  {
+   "a": "chlorphenamine",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter362"
+   ]
+  },
+  {
+   "a": "codeine",
+   "b": "dexamethasone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter429",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "codeine",
+   "b": "dextromethorphan",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter429",
+    "DDInter527"
+   ]
+  },
+  {
+   "a": "codeine",
+   "b": "enalapril",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter429",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "codeine",
+   "b": "furosemide",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter429",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "codeine",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter429"
+   ]
+  },
+  {
+   "a": "codeine",
+   "b": "zolpidem",
+   "level": "Major",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter429"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "dextromethorphan",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter527"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "diclofenac",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "empagliflozin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter636"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "enalapril",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "furosemide",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "ibuprofen",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter513",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "magnesium",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter1119",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "metformin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dexamethasone",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter513"
+   ]
+  },
+  {
+   "a": "dextromethorphan",
+   "b": "furosemide",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter527",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "dextromethorphan",
+   "b": "ibuprofen",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter527",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "dextromethorphan",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter527"
+   ]
+  },
+  {
+   "a": "dextromethorphan",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter527"
+   ]
+  },
+  {
+   "a": "dextromethorphan",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter527"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "enalapril",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter537",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "furosemide",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter537",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "ibuprofen",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter537",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "metformin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "potassium",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "diclofenac",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter537"
+   ]
+  },
+  {
+   "a": "empagliflozin",
+   "b": "enalapril",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter636",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "empagliflozin",
+   "b": "furosemide",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter636",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "empagliflozin",
+   "b": "pseudoephedrine",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1545",
+    "DDInter636"
+   ]
+  },
+  {
+   "a": "empagliflozin",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter636"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "furosemide",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter638",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "ibuprofen",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter638",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "magnesium",
+   "level": "Minor",
+   "ddinterIds": [
+    "DDInter1119",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "metformin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "potassium",
+   "level": "Major",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "spironolactone",
+   "level": "Major",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "enalapril",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter638"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "ibuprofen",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter790",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "metformin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "pantoprazole",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "spironolactone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "furosemide",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter790"
+   ]
+  },
+  {
+   "a": "ibuprofen",
+   "b": "metformin",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "ibuprofen",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "ibuprofen",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "ibuprofen",
+   "b": "potassium",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "ibuprofen",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "ibuprofen",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1970",
+    "DDInter900"
+   ]
+  },
+  {
+   "a": "metformin",
+   "b": "pantoprazole",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter1388"
+   ]
+  },
+  {
+   "a": "metformin",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter14"
+   ]
+  },
+  {
+   "a": "metformin",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter1497"
+   ]
+  },
+  {
+   "a": "metformin",
+   "b": "pseudoephedrine",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter1545"
+   ]
+  },
+  {
+   "a": "metformin",
+   "b": "spironolactone",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter1707"
+   ]
+  },
+  {
+   "a": "metformin",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1164",
+    "DDInter1970"
+   ]
+  },
+  {
+   "a": "pantoprazole",
+   "b": "paracetamol",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter14"
+   ]
+  },
+  {
+   "a": "pantoprazole",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter1497"
+   ]
+  },
+  {
+   "a": "pantoprazole",
+   "b": "spironolactone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter1707"
+   ]
+  },
+  {
+   "a": "pantoprazole",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1388",
+    "DDInter1970"
+   ]
+  },
+  {
+   "a": "paracetamol",
+   "b": "potassium",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter1497"
+   ]
+  },
+  {
+   "a": "paracetamol",
+   "b": "spironolactone",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter1707"
+   ]
+  },
+  {
+   "a": "paracetamol",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter14",
+    "DDInter1970"
+   ]
+  },
+  {
+   "a": "potassium",
+   "b": "spironolactone",
+   "level": "Major",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter1707"
+   ]
+  },
+  {
+   "a": "potassium",
+   "b": "zolpidem",
+   "level": "Unknown",
+   "ddinterIds": [
+    "DDInter1497",
+    "DDInter1970"
+   ]
+  },
+  {
+   "a": "spironolactone",
+   "b": "zolpidem",
+   "level": "Moderate",
+   "ddinterIds": [
+    "DDInter1707",
+    "DDInter1970"
+   ]
+  }
+ ],
+ "ingredientsWithoutData": [
+  "clavulanic_acid",
+  "metamizole",
+  "propyphenazone"
+ ]
+}

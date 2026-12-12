@@ -52,7 +52,7 @@ class DefaultAlertServiceTest {
                 new Lab("HbA1c", "Гликиран хемоглобин", 7.4, "%", "4–6", "high", "2026-05-14", "D5"),
                 new Lab("HbA1c", "Гликиран хемоглобин", 8.1, "%", "4–6", "high", "2026-11-20", "D6"),
                 new Lab("Na", "Натриум", 139, "mmol/L", "135–145", "normal", "2026-11-20", "D6"));
-        return new PatientProfile("p-001", "Горан Петровски", "M", "1962-04-17", 64, "Скопје", 176,
+        return new PatientProfile("p-001", "Гордана Петровска", "F", "1973-04-17", 53, "Скопје", 164,
                 new PatientProfile.Doctor("д-р Весна Стојановска", "ПЗУ", "02"), facts, labs, Map.of(), List.of());
     }
 
@@ -93,7 +93,7 @@ class DefaultAlertServiceTest {
         assertEquals(9.2, a.vitals().glucoseMmol());
         assertEquals("rising", a.vitals().glucoseTrend());
         String s = a.summary();
-        assertTrue(s.contains("Горан Петровски") && s.contains("64 г."), s);
+        assertTrue(s.contains("Гордана Петровска") && s.contains("53 г.") && s.contains("(Ж)"), s);
         assertTrue(s.contains("„ме стега во градите“"));
         assertTrue(s.contains("E11 Дијабетес мелитус тип 2"));
         assertTrue(s.contains("Глукофаж (метформин), 1000 mg, 2× дневно"));

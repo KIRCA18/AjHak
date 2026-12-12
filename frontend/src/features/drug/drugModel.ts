@@ -10,7 +10,7 @@ export interface Chain {
   severity: DrugFinding['severity']
 }
 
-const PATIENT_KINDS = new Set<GraphNode['kind']>(['diagnosis', 'therapy', 'allergy', 'lab'])
+const PATIENT_KINDS = new Set<GraphNode['kind']>(['diagnosis', 'therapy', 'allergy', 'lab', 'sex'])
 
 /** Reconstructs product → ingredient → class ✕ patient fact for each finding (deduplicated). */
 export function buildChains(r: DrugCheckResult): Chain[] {

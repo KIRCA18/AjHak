@@ -10,3 +10,9 @@ uploads/
 backend/.mvn/wrapper/maven-wrapper.jar
 .playwright-mcp/
 .stack-data/
+
+# ontology build downloads
+tools/ontology/.cache/
+
+# local UI test screenshots
+frontend/screenshots/
