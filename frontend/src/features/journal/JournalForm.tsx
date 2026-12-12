@@ -38,7 +38,7 @@ function Field({ id, label, unit, value, onChange, step = '1' }: { id: string; l
 const errText = (e: unknown, what: string) =>
   e instanceof ApiError && e.status === 503 ? `${what} моментално не е достапно. Запишете со текст.` : e instanceof ApiError ? e.message : 'Записот не е зачуван. Проверете ја врската и обидете се повторно.'
 
-/** Full journal form: kind, text, optional measurements, photo and voice entry. */
+/** Full journal form: kind, text and voice entry; the measurement kind also has the number fields and a device photo. */
 export function JournalForm() {
   const { add, addVoice, addPhoto } = useJournal()
   // "Внесете мерење" on the blood-pressure cuff card links here with #merenje.
@@ -46,7 +46,6 @@ export function JournalForm() {
   const [kind, setKind] = useState<JournalKind>(hash === '#merenje' ? 'measurement' : 'meal')
   const [text, setText] = useState('')
   const [f, setF] = useState<Fields>(EMPTY)
-  const [showMeas, setShowMeas] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [busy, setBusy] = useState<null | 'save' | 'voice'>(null)
@@ -57,7 +56,7 @@ export function JournalForm() {
   const filled = useRef<Partial<Fields>>({})   // values taken from the current photo
   const request = useRef(0)                    // ignores a reading that arrives after the photo changed
   const rec = useRecorder()
-  const meas = kind === 'measurement' || showMeas
+  const meas = kind === 'measurement'   // meal, symptom and note: text only, no numbers or photo
 
   useEffect(() => {
     if (!photo) { setPreview(null); return }
@@ -108,10 +107,10 @@ export function JournalForm() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const m = measurements()
-    if (!text.trim() && !m && !photo) { setMsg({ ok: false, text: 'Напишете нешто или внесете мерење.' }); return }
+    if (!text.trim() && !m && !photo) { setMsg({ ok: false, text: meas ? 'Внесете мерење или напишете белешка.' : 'Напишете нешто.' }); return }
     setBusy('save'); setMsg(null)
     try {
-      if (photo) await addPhoto(photo, text.trim(), kind, m ?? {}, ocrText.current)
+      if (photo && meas) await addPhoto(photo, text.trim(), kind, m ?? {}, ocrText.current)
       else await add(kind, text.trim(), m)
       setText(''); setF(EMPTY); setPhoto(null)
       filled.current = {}; ocrText.current = null
@@ -135,16 +134,11 @@ export function JournalForm() {
 
   return (
     <form onSubmit={submit} className="space-y-3 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-4">
-      <KindPicker value={kind} onChange={setKind} />
+      <KindPicker value={kind} onChange={k => { setKind(k); if (k !== 'measurement' && photo) choosePhoto(null) }} />
       <label htmlFor="jr-text" className="sr-only">Текст на записот</label>
       <textarea id="jr-text" rows={3} value={text} onChange={e => setText(e.target.value)} placeholder={PLACEHOLDER[kind]}
         className="w-full resize-y rounded-[var(--radius-control)] border border-rule bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-ink-soft/80 focus:border-stamp focus:outline-none" />
 
-      {kind !== 'measurement' && (
-        <button type="button" onClick={() => setShowMeas(s => !s)} aria-expanded={showMeas} className="text-sm font-medium text-stamp underline-offset-4 hover:underline">
-          {showMeas ? 'Без мерења' : 'Додајте мерење'}
-        </button>
-      )}
       {meas && (
         <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <legend className="sr-only">Мерења</legend>
@@ -156,7 +150,7 @@ export function JournalForm() {
         </fieldset>
       )}
 
-      {preview && (
+      {meas && preview && (
         <div className="flex items-center gap-3">
           <img src={preview} alt="Избрана фотографија" className="size-16 rounded-[var(--radius-control)] border border-rule object-cover" />
           <div className="text-sm text-ink">
@@ -168,12 +162,14 @@ export function JournalForm() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" variant="primary" disabled={busy !== null || reading}>{busy === 'save' ? <Spinner /> : null}Запиши</Button>
-        <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true"
-          onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) choosePhoto(file) }} />
-        <Button onClick={() => fileRef.current?.click()} disabled={busy !== null}>
-          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true"><path d="M3 6.5h3l1.5-2h5L14 6.5h3v9H3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="10" cy="11" r="2.8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
-          Фотографија
-        </Button>
+        {meas && <>
+          <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true"
+            onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) choosePhoto(file) }} />
+          <Button onClick={() => fileRef.current?.click()} disabled={busy !== null}>
+            <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true"><path d="M3 6.5h3l1.5-2h5L14 6.5h3v9H3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="10" cy="11" r="2.8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+            Фотографија
+          </Button>
+        </>}
         {recordingSupported() && (
           <Button onClick={toggleVoice} disabled={busy === 'save'} aria-pressed={rec.recording}
             className={rec.recording ? '!border-stamp !bg-stamp !text-white' : ''}>
