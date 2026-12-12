@@ -4,6 +4,7 @@ import mk.ajhak.zdravje.alerts.AlertService;
 import mk.ajhak.zdravje.api.EmergencyPayload;
 import mk.ajhak.zdravje.brief.BriefService;
 import mk.ajhak.zdravje.chat.ChatEngine;
+import mk.ajhak.zdravje.doctor.DoctorPanelService;
 import mk.ajhak.zdravje.journal.JournalService;
 import mk.ajhak.zdravje.knowledge.DocumentService;
 import mk.ajhak.zdravje.realtime.EventBus;
@@ -53,10 +54,13 @@ public class DemoService {
     private final ObjectProvider<DocumentService> documents;
     private final ObjectProvider<ChatEngine> chat;
     private final ObjectProvider<EventBus> bus;
+    private final ObjectProvider<DoctorPanelService> panel;
 
     public DemoService(CgmSimulator cgm, GlucoseWatcher watcher, InsightService insights, JournalService journal,
                        BriefService briefs, ObjectProvider<AlertService> alerts, ObjectProvider<DocumentService> documents,
-                       ObjectProvider<ChatEngine> chat, ObjectProvider<EventBus> bus) {
+                       ObjectProvider<ChatEngine> chat, ObjectProvider<EventBus> bus,
+                       ObjectProvider<DoctorPanelService> panel) {
+        this.panel = panel;
         this.cgm = cgm;
         this.watcher = watcher;
         this.insights = insights;
@@ -102,6 +106,7 @@ public class DemoService {
         step("alerts", () -> { AlertService a = alerts.getIfAvailable(); if (a != null) a.reset(); });
         step("documents", () -> { DocumentService d = documents.getIfAvailable(); if (d != null) d.resetUploads(); });
         step("chat", () -> { ChatEngine c = chat.getIfAvailable(); if (c != null) c.reset(); });
+        step("chat log", () -> { DoctorPanelService p = panel.getIfAvailable(); if (p != null) p.reseedQuestions(); });
         EventBus b = bus.getIfAvailable();
         if (b != null) b.publish("reset", Map.of());
     }

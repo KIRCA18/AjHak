@@ -1,0 +1,128 @@
+{
+  "_comment": "Synthetic patient list of the матичен лекар (all data invented). Times are relative: daysAgo + HH:mm in Europe/Skopje. liveQuestions seed the live patient's chat questions.",
+  "liveQuestions": [
+    { "daysAgo": 0, "time": "08:40", "topic": "lifestyle", "text": "Шеќерот ми е 11,5, а имам и срцева слабост. Што да избегнувам за вечера?" },
+    { "daysAgo": 1, "time": "19:05", "topic": "drug", "text": "Смеам ли да испијам Кафетин за главоболка со мојата терапија?" },
+    { "daysAgo": 2, "time": "10:12", "topic": "record", "text": "Што покажува последната крвна слика во споредба со претходната?" },
+    { "daysAgo": 3, "time": "21:30", "topic": "symptom", "text": "Навечер ми отекуваат нозете, дали е тоа од лековите?" },
+    { "daysAgo": 4, "time": "09:02", "topic": "record", "text": "Кога ми беше препишан спиронолактонот и зошто?" },
+    { "daysAgo": 6, "time": "17:44", "topic": "drug", "text": "Може ли Бруфен за болка во колената?" },
+    { "daysAgo": 8, "time": "08:15", "topic": "lifestyle", "text": "Колку овошје смеам да јадам на ден со дијабетес?" },
+    { "daysAgo": 10, "time": "20:30", "topic": "record", "text": "Колку ми беше HbA1c минатиот пат?" },
+    { "daysAgo": 12, "time": "09:50", "topic": "drug", "text": "Дали Метформин се пие пред или после јадење?" },
+    { "daysAgo": 17, "time": "18:20", "topic": "symptom", "text": "Ме боли главата и ми е слабо по ручек, што да правам?" },
+    { "daysAgo": 23, "time": "10:05", "topic": "general", "text": "Како да се подготвам за контролниот преглед?" }
+  ],
+  "patients": [
+    {
+      "id": "p-002", "fullName": "Петар Николовски", "sex": "M", "age": 67, "city": "Скопје",
+      "diagnoses": [
+        { "code": "J44", "label": "Хронична опструктивна белодробна болест (ХОББ)", "since": "2018" },
+        { "code": "I10", "label": "Висок крвен притисок", "since": "2012" }
+      ],
+      "allergies": [], "therapyCount": 3,
+      "keyValues": [
+        { "label": "Сатурација", "value": "93 %", "flag": "low" },
+        { "label": "ТА (последно)", "value": "152/94 mmHg", "flag": "high" }
+      ],
+      "questions": [
+        { "daysAgo": 1, "time": "07:55", "topic": "drug", "text": "Колку пати на ден смеам да го користам пумпето за астма?" },
+        { "daysAgo": 3, "time": "20:10", "topic": "symptom", "text": "Наутро кашлам повеќе и искашлувам жолто, што да правам?" }
+      ],
+      "entries": [
+        { "daysAgo": 0, "time": "08:05", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 152, "diastolic": 94, "pulse": 84 } },
+        { "daysAgo": 2, "time": "08:20", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 148, "diastolic": 90, "pulse": 80 } },
+        { "daysAgo": 3, "time": "19:40", "kind": "symptom", "text": "Кашлам повеќе наутро, искашлувам жолт секрет, малку ме фаќа здив по скали" },
+        { "daysAgo": 5, "time": "08:10", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 138, "diastolic": 86, "pulse": 78 } },
+        { "daysAgo": 9, "time": "08:00", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 136, "diastolic": 84, "pulse": 76} },
+        { "daysAgo": 11, "time": "10:30", "kind": "note", "text": "Користам пумпе 2 пати на ден, здивот е подобар" },
+        { "daysAgo": 13, "time": "08:10", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 134, "diastolic": 82, "pulse": 74} },
+        { "daysAgo": 18, "time": "08:05", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 140, "diastolic": 88, "pulse": 78} }
+      ]
+    },
+    {
+      "id": "p-003", "fullName": "Марија Стојанова", "sex": "F", "age": 34, "city": "Скопје",
+      "diagnoses": [
+        { "code": "J45", "label": "Астма", "since": "2009" },
+        { "code": "E03.9", "label": "Намалена функција на тироидната жлезда (хипотироидизам)", "since": "2021" }
+      ],
+      "allergies": ["аспирин"], "therapyCount": 2,
+      "keyValues": [ { "label": "TSH", "value": "2,1 mIU/L", "flag": null } ],
+      "questions": [
+        { "daysAgo": 2, "time": "13:20", "topic": "drug", "text": "Дали смеам да пијам Бруфен ако имам астма?" },
+        { "daysAgo": 4, "time": "09:45", "topic": "record", "text": "Што значи резултатот TSH 2,1 од последниот наод?" },
+        { "daysAgo": 5, "time": "18:30", "topic": "lifestyle", "text": "Кога е најдобро да го пијам Еутирокс, пред или после кафе?" },
+        { "daysAgo": 15, "time": "22:30", "topic": "symptom", "text": "По трчање ме стега во градите, дали е од астмата?" }
+      ],
+      "entries": [
+        { "daysAgo": 1, "time": "07:30", "kind": "note", "text": "Еутирокс земен наутро на празен стомак" },
+        { "daysAgo": 4, "time": "12:15", "kind": "meal", "text": "Салата со туна и интегрален леб" },
+        { "daysAgo": 10, "time": "07:30", "kind": "note", "text": "Еутирокс земен наутро на празен стомак" },
+        { "daysAgo": 15, "time": "22:10", "kind": "symptom", "text": "Малку ме стега во градите по трчање, помина со пумпето" }
+      ]
+    },
+    {
+      "id": "p-004", "fullName": "Илија Трајковски", "sex": "M", "age": 72, "city": "Скопје",
+      "diagnoses": [
+        { "code": "I48", "label": "Атријална фибрилација", "since": "2020" },
+        { "code": "E11", "label": "Дијабетес мелитус тип 2", "since": "2015" },
+        { "code": "I10", "label": "Висок крвен притисок", "since": "2010" }
+      ],
+      "allergies": [], "therapyCount": 5,
+      "keyValues": [
+        { "label": "INR", "value": "3,4", "flag": "high" },
+        { "label": "HbA1c", "value": "8,1 %", "flag": "high" }
+      ],
+      "questions": [
+        { "daysAgo": 0, "time": "09:15", "topic": "symptom", "text": "Имам модринки на рацете без да сум се удрил, дали е од варфаринот?" },
+        { "daysAgo": 2, "time": "20:05", "topic": "lifestyle", "text": "Смеам ли да јадам спанаќ и брокула ако пијам Варфарин?" },
+        { "daysAgo": 3, "time": "11:40", "topic": "drug", "text": "Можам ли да земам Аспирин за главоболка со Варфарин?" },
+        { "daysAgo": 9, "time": "19:15", "topic": "record", "text": "Колкав треба да ми биде INR со Варфарин?" }
+      ],
+      "entries": [
+        { "daysAgo": 0, "time": "08:50", "kind": "symptom", "text": "Модринки на двете раце, не се сеќавам дека сум се удрил" },
+        { "daysAgo": 1, "time": "21:00", "kind": "measurement", "text": "Шеќер пред спиење", "measurements": { "glucoseMmol": 14.8 } },
+        { "daysAgo": 3, "time": "07:45", "kind": "measurement", "text": "Шеќер на гладно", "measurements": { "glucoseMmol": 9.6 } },
+        { "daysAgo": 4, "time": "13:30", "kind": "meal", "text": "Пастрмајлија и кока-кола", "source": "photo" },
+        { "daysAgo": 8, "time": "07:40", "kind": "measurement", "text": "Шеќер на гладно", "measurements": { "glucoseMmol": 8.9} },
+        { "daysAgo": 11, "time": "09:00", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 146, "diastolic": 88, "pulse": 92} },
+        { "daysAgo": 14, "time": "07:50", "kind": "measurement", "text": "Шеќер на гладно", "measurements": { "glucoseMmol": 8.2} },
+        { "daysAgo": 20, "time": "12:00", "kind": "note", "text": "INR контрола во лабораторија, чекам резултат" }
+      ]
+    },
+    {
+      "id": "p-005", "fullName": "Елена Јованова", "sex": "F", "age": 58, "city": "Скопје",
+      "diagnoses": [
+        { "code": "M06.9", "label": "Ревматоиден артритис", "since": "2016" },
+        { "code": "M81", "label": "Остеопороза", "since": "2023" }
+      ],
+      "allergies": ["сулфонамиди"], "therapyCount": 4,
+      "keyValues": [ { "label": "CRP", "value": "4 mg/L", "flag": null } ],
+      "questions": [
+        { "daysAgo": 5, "time": "10:30", "topic": "record", "text": "Што пишува во извештајот од последниот ревматолошки преглед?" },
+        { "daysAgo": 16, "time": "19:20", "topic": "symptom", "text": "Наутро ми се вкочанети прстите, дали треба да ја зголемам дозата?" }
+      ],
+      "entries": [
+        { "daysAgo": 2, "time": "18:00", "kind": "note", "text": "Прошетка 30 минути, без болки во зглобовите", "source": "voice" },
+        { "daysAgo": 6, "time": "08:00", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 124, "diastolic": 78, "pulse": 70, "weightKg": 64.2 } },
+        { "daysAgo": 13, "time": "08:00", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 122, "diastolic": 76, "pulse": 72, "weightKg": 64.5} },
+        { "daysAgo": 16, "time": "19:00", "kind": "symptom", "text": "Утринска вкочанетост во прстите околу час време" }
+      ]
+    },
+    {
+      "id": "p-006", "fullName": "Никола Димитриевски", "sex": "M", "age": 45, "city": "Скопје",
+      "diagnoses": [
+        { "code": "I10", "label": "Висок крвен притисок", "since": "2022" },
+        { "code": "E66", "label": "Прекумерна телесна тежина", "since": "2022" }
+      ],
+      "allergies": [], "therapyCount": 1,
+      "keyValues": [ { "label": "ИТМ", "value": "32,4", "flag": "high" } ],
+      "questions": [
+        { "daysAgo": 19, "time": "21:00", "topic": "lifestyle", "text": "Колку сол смеам да јадам со висок притисок?" }
+      ],
+      "entries": [
+        { "daysAgo": 19, "time": "08:30", "kind": "measurement", "text": "Утринско мерење", "measurements": { "systolic": 144, "diastolic": 92, "pulse": 80, "weightKg": 103.5} }
+      ]
+    }
+  ]
+}

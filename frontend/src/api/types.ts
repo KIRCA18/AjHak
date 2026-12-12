@@ -129,3 +129,36 @@ export interface LiveEventMap {
   reset: Record<string, never>
   ping: Record<string, never>
 }
+
+// ---- doctor: patient list and weekly activity ----
+export type QuestionTopic = 'drug' | 'record' | 'symptom' | 'lifestyle' | 'general'
+export interface PatientQuestion { id: string; ts: string; topic: QuestionTopic; text: string; emergency: boolean }
+export type PanelStatus = 'alert' | 'watch' | 'stable'
+export interface PanelPatient {
+  id: string; fullName: string; sex: string; age: number; city: string; live: boolean
+  diagnoses: { code: string | null; label: string; since: string | null }[]
+  allergies: string[]; therapyCount: number
+  keyValues: { label: string; value: string; flag: 'high' | 'low' | null }[]
+  status: PanelStatus; statusReason: string; lastActivity: string | null
+  weekQuestions: number; weekEntries: number; openAlerts: number
+}
+/** The week's questions to the assistant, summarised for the doctor (no verbatim questions). provider 'rules' = template wording. */
+export interface ChatSummary {
+  patientId: string; periodFrom: string; periodTo: string; questions: number; emergencies: number
+  overview: string
+  points: { topic: QuestionTopic; label: string; count: number; summary: string; mentions: string[] }[]
+  provider: string
+}
+
+export interface WeeklyActivity {
+  patientId: string; periodFrom: string; periodTo: string
+  counts: { questions: number; entries: number; symptoms: number; measurements: number; meals: number; notes: number; photos: number; voice: number; emergencies: number }
+  topics: { topic: QuestionTopic; label: string; count: number }[]
+  highlights: string[]
+  vitals: {
+    avgSystolic: number | null; avgDiastolic: number | null; maxSystolic: number | null; maxDiastolic: number | null
+    avgGlucose: number | null; maxGlucose: number | null; minGlucose: number | null
+    weightFirst: number | null; weightLast: number | null; readings: number
+  }
+  questions: PatientQuestion[]; entries: JournalEntry[]
+}

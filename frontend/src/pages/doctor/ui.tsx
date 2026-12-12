@@ -59,3 +59,39 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
     </button>
   )
 }
+
+/** Segmented tabs: one row of buttons, the active one filled. Pass `count` for a small number after the label. */
+export function Tabs<T extends string>({ value, onChange, items, label, size = 'md' }: {
+  value: T; onChange: (v: T) => void; items: { id: T; label: string; count?: number }[]; label: string; size?: 'sm' | 'md'
+}) {
+  return (
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-[var(--radius-control)] border border-rule bg-paper p-1">
+      {items.map(it => {
+        const on = it.id === value
+        return (
+          <button
+            key={it.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(it.id)}
+            className={`inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 font-medium transition-colors ${size === 'sm' ? 'min-h-9 text-xs' : 'min-h-10 text-sm'} ${on ? 'bg-sheet text-stamp shadow-[0_0_0_1px_var(--color-rule)]' : 'text-ink-soft hover:text-ink'}`}
+          >
+            {it.label}
+            {it.count !== undefined && <span className={`tabular rounded-full px-1.5 text-xs ${on ? 'bg-stamp-wash' : 'bg-sheet'}`}>{it.count}</span>}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** A small titled group inside a panel. */
+export function Group({ title, children, className = '' }: { title: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <h3 className="text-xs font-semibold tracking-wide text-ink-soft">{title}</h3>
+      <div className="mt-1.5">{children}</div>
+    </div>
+  )
+}

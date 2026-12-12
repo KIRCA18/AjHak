@@ -151,6 +151,9 @@ Thresholds: `< 3.0` or `> 20.0` → emergency (`EmergencyPayload`, alert critica
 | GET | `/api/briefs/previsit` | `Brief` (generated & cached; `?refresh=true` regenerates) |
 | GET | `/api/briefs/weekly` | `Brief` |
 | POST | `/api/briefs/{kind}/send` | creates `DoctorAlert` kind `brief` → `DoctorAlert` |
+| GET | `/api/doctor/patients` | `PanelPatient[]` (alert → watch → stable, then by name). The live patient (`live: true`) comes from the record, journal, chat log and alerts; the others are synthetic (`data/panel.json`) |
+| GET | `/api/doctor/patients/{id}/weekly?week=0` | `WeeklyActivity`: one 7-day window (`week=0` the last 7 days, `1` the 7 days before, … up to `3`; clamped) of chat questions (grounded only) and journal entries, with counts, topics, vitals and rule-based highlights (no LLM); 404 for an unknown id |
+| GET | `/api/doctor/patients/{id}/chat-summary?week=0` | `ChatSummary`: the same week's questions summarised for the doctor, never quoted. Topics, counts and drug mentions are rules; the overview and per-topic sentences are reworded by the LLM (route `brief`) with a rule template as fallback (`provider: "rules"`). Cached per set of questions |
 
 ## Demo simulator (open, no auth)
 | Method | Path | Body → Response |

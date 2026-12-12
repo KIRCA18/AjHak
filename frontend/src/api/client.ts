@@ -1,7 +1,7 @@
 import type {
-  Brief, ChatAnswer, ChatMeta, ChatMode, Citation, ClinicalDocument, DoctorAlert, DocumentSummary, DrugCheckResult,
+  Brief, ChatAnswer, ChatMeta, ChatSummary, ChatMode, Citation, ClinicalDocument, DoctorAlert, DocumentSummary, DrugCheckResult,
   EmergencyPayload, EvalReport, GlucoseReading, Insight, JournalEntry, JournalKind, LiveEventMap, Measurements,
-  PatientProfile, ProviderStatus, RoutesConfig, Scenario, ValidationReport,
+  PanelPatient, PatientProfile, ProviderStatus, RoutesConfig, Scenario, ValidationReport, WeeklyActivity,
 } from './types'
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
@@ -80,6 +80,9 @@ export const api = {
     return res.blob()
   },
 
+  doctorPatients: () => req<PanelPatient[]>('/api/doctor/patients'),
+  doctorWeekly: (id: string, week = 0) => req<WeeklyActivity>(`/api/doctor/patients/${encodeURIComponent(id)}/weekly?week=${week}`),
+  doctorChatSummary: (id: string, week = 0) => req<ChatSummary>(`/api/doctor/patients/${encodeURIComponent(id)}/chat-summary?week=${week}`),
   alerts: () => req<DoctorAlert[]>('/api/alerts'),
   ackAlert: (id: string) => req<DoctorAlert>(`/api/alerts/${encodeURIComponent(id)}/ack`, json('POST')),
   brief: (kind: 'previsit' | 'weekly', refresh = false) => req<Brief>(`/api/briefs/${kind}${refresh ? '?refresh=true' : ''}`),

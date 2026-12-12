@@ -15,7 +15,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import mk.ajhak.zdravje.api.ChatAnswer;
+import mk.ajhak.zdravje.api.PatientQuestion;
+import mk.ajhak.zdravje.telemetry.SkopjeTime;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Instant;
 
 /** POST /api/chat → text/event-stream (meta, emergency, drug_check, citations, token, validation, final, error, done). */
 @RestController
@@ -27,10 +32,12 @@ public class ChatController {
 
     private final ChatOrchestrator chat;
     private final JsonMapper mapper;
+    private final ObjectProvider<ChatLog> chatLog;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
-    public ChatController(ChatOrchestrator chat, ObjectProvider<JsonMapper> mapper) {
+    public ChatController(ChatOrchestrator chat, ObjectProvider<JsonMapper> mapper, ObjectProvider<ChatLog> chatLog) {
         this.chat = chat;
+        this.chatLog = chatLog;
         this.mapper = mapper.getIfAvailable(() -> JsonMapper.builder().build());
     }
 
@@ -45,8 +52,9 @@ public class ChatController {
         emitter.onError(e -> sink.markClosed());
         executor.execute(() -> {
             try {
-                chat.stream(body == null ? null : body.message(), body == null ? null : body.conversationId(),
+                ChatAnswer a = chat.stream(body == null ? null : body.message(), body == null ? null : body.conversationId(),
                         body == null ? null : body.mode(), sink);
+                remember(body == null ? null : body.message(), a);
             } catch (Exception e) {
                 log.error("chat stream failed", e);
                 sink.emit("error", Map.of("message", ChatOrchestrator.ERROR_MK));
@@ -56,6 +64,19 @@ public class ChatController {
             }
         });
         return emitter;
+    }
+
+    /** Grounded questions go to the doctor's weekly view; baseline (comparison) runs do not. */
+    private void remember(String message, ChatAnswer a) {
+        ChatLog log = chatLog.getIfAvailable();
+        if (log == null || a == null || message == null || message.isBlank() || !"grounded".equals(a.mode())) return;
+        try {
+            boolean emergency = a.emergency() != null;
+            String topic = emergency ? "symptom" : Intents.classify(message, a.drugCheck() != null);
+            log.insert(new PatientQuestion(a.messageId(), SkopjeTime.format(Instant.now()), topic, message.strip(), emergency), false);
+        } catch (Exception e) {
+            ChatController.log.warn("Could not log the question: {}", e.toString());
+        }
     }
 
     @PreDestroy
