@@ -95,7 +95,9 @@ ai:
     base-url: ${VEZILKA_TTS_URL:}
     api-key: ${VEZILKA_TTS_KEY:${VEZILKA_API_KEY:}}
     model: ${VEZILKA_TTS_MODEL:k2-fsa/OmniVoice}
-    voice: ${VEZILKA_TTS_VOICE:default}
+    voice: ${VEZILKA_TTS_VOICE:}           # empty = the model's own voice; OmniVoice rejects names it does not know
+    # merged into each request. OmniVoice voice design: without it the auto voice changes speaker from sentence to sentence.
+    extra-body: '{"instructions":"${VEZILKA_TTS_INSTRUCTIONS:female}"}'
   ocr:                                 # if the routed entry fails, the other configured entries are tried in order
     paddle-ocr:
       type: ocr-endpoint               # POST {base}/ocr (Mistral OCR shape); PaddleOCR fine-tuned for Macedonian Cyrillic

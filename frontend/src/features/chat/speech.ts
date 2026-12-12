@@ -1,19 +1,57 @@
 import { useEffect, useState } from 'react'
 
-/** Plain text for speaking: no markdown, no [D4] tags, no HTML. */
+/**
+ * Plain text for speaking: no markdown, no [D4] tags, no HTML. Each heading or list item ends with a full stop,
+ * so the voice pauses between them instead of running them together. Numbers and units are left for the server
+ * (MacedonianSpeechText turns them into words).
+ */
 export function toSpeakable(md: string): string {
   return md
     .replace(/\[(?:D|U)\d+\]/g, '')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<\/?[a-zA-Z][^>]*>/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/`{1,3}[^`]*`{1,3}/g, m => m.replace(/`/g, ''))
-    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-    .replace(/^\s*[-*+]\s+/gm, '')
-    .replace(/^\s*\d+\.\s+/gm, '')
-    .replace(/[*_~>|]/g, '')
+    .split('\n')
+    .map(line => line
+      .replace(/^\s{0,3}#{1,6}\s+/, '')
+      .replace(/^\s*>\s?/, '')
+      .replace(/^\s*[-*+]\s+/, '')
+      .replace(/[*_~|]/g, '')
+      .replace(/^\s*\d+[.)]\s+/, '')
+      .trim())
+    .filter(Boolean)
+    .map(line => (/[.!?…:;,]$/.test(line) ? line : `${line}.`))
+    .join(' ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/**
+ * Splits speakable text at sentence ends into pieces the TTS model synthesizes quickly. The first piece is short,
+ * so playback starts within a few seconds; the rest are fetched one ahead while the previous one plays.
+ */
+export function speechChunks(text: string, max = 300, first = 160): string[] {
+  const pieces: string[] = []
+  for (const sentence of text.split(/(?<=[.!?…:;])\s+/)) {
+    let rest = sentence.trim()
+    while (rest.length > max) {
+      let cut = rest.lastIndexOf(', ', max)
+      if (cut < max / 3) cut = rest.lastIndexOf(' ', max)
+      if (cut <= 0) cut = max
+      pieces.push(rest.slice(0, cut + 1).trim())
+      rest = rest.slice(cut + 1).trim()
+    }
+    if (rest) pieces.push(rest)
+  }
+  const chunks: string[] = []
+  let cur = ''
+  for (const p of pieces) {
+    const limit = chunks.length === 0 ? first : max
+    if (cur && cur.length + 1 + p.length > limit) { chunks.push(cur); cur = p } else cur = cur ? `${cur} ${p}` : p
+  }
+  if (cur) chunks.push(cur)
+  return chunks
 }
 
 /** Browser TTS fallback. Prefers a Macedonian voice, otherwise any available voice. */
