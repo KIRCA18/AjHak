@@ -13,7 +13,8 @@ services:
       POSTGRES_DB: zdravje
       POSTGRES_USER: zdravje
       POSTGRES_PASSWORD: ${DB_PASSWORD:-zdravje}
-      PGDATA: /var/lib/postgresql/data/pgdata
+      # A new folder name starts an empty database (RepoRun's "Delete runtime data" aborts on its network cleanup).
+      PGDATA: /var/lib/postgresql/data/pgdata2
     volumes:
       - ./.stack-data/db:/var/lib/postgresql/data
     healthcheck:
