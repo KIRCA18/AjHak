@@ -89,9 +89,9 @@ export default function DemoSimulator() {
           tabIndex={-1}
           className="vz-drawer fixed inset-y-0 right-0 z-40 flex w-[min(28rem,100vw)] flex-col border-l border-rule bg-paper shadow-[0_0_48px_rgb(24_33_58/0.18)] outline-none"
         >
-          <header className="border-b border-rule bg-sheet px-5 pt-4 pb-3">
+          <header className="shrink-0 border-b border-rule bg-sheet px-4 pt-4 pb-3 sm:px-5">
             <div className="flex items-start gap-3">
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <h2 id="sim-title" className="text-lg leading-tight font-semibold">Демо симулатор</h2>
                 <p className="text-xs text-ink-soft">Само за презентација. Ctrl+Shift+D го отвора и затвора.</p>
               </div>
@@ -125,7 +125,7 @@ export default function DemoSimulator() {
           </div>
 
           <ToastStack toasts={toasts} />
-          <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule bg-sheet px-5 py-2.5 text-sm">
+          <footer className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule bg-sheet px-5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-sm">
             <a href={onDoctor ? '/' : '/doctor'} target="_blank" rel="noreferrer" className="text-stamp underline-offset-2 hover:underline">
               {onDoctor ? 'Апликација за пациентот во нов прозорец' : 'Екран на лекарот во нов прозорец'}
             </a>

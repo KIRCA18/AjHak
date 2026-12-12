@@ -33,8 +33,16 @@
   --radius-sheet: 14px;
 }
 
-html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper); }
+html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper); overflow-wrap: anywhere; }
 body { margin: 0; font-size: var(--text-base); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+#root { min-width: 0; }
+/* Keep long source text readable without widening a panel or the whole page. */
+.prose-answer pre { max-width: 100%; overflow-x: auto; }
+.prose-answer table { display: block; max-width: 100%; overflow-x: auto; }
+.prose-answer img { max-width: 100%; height: auto; }
+@media (max-width: 767px) {
+  input, select, textarea { font-size: max(16px, 1em); }
+}
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* Assistant "explanation voice" */

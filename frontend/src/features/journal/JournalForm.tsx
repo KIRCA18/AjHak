@@ -28,7 +28,7 @@ function Field({ id, label, unit, value, onChange, step = '1' }: { id: string; l
         <input id={id} inputMode={step === '1' ? 'numeric' : 'decimal'} type="text" autoComplete="off" value={value}
           onChange={e => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
           className="h-10 w-full min-w-0 bg-transparent px-2.5 text-base tabular text-ink focus:outline-none" />
-        <span className="pr-2.5 text-xs text-ink-soft">{unit}</span>
+        <span className="shrink-0 whitespace-nowrap pr-2.5 text-xs text-ink-soft">{unit}</span>
       </span>
     </label>
   )

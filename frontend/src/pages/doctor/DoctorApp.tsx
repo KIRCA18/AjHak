@@ -69,7 +69,7 @@ export default function DoctorApp() {
   const name = p?.fullName ?? 'Горан Петровски'
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink min-[1100px]:h-screen">
+    <div className="flex min-h-dvh min-w-0 flex-col bg-paper text-ink min-[1100px]:h-dvh">
       <a href="#doctor-main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-sheet focus:px-3 focus:py-2">
         Прескокни до картонот
       </a>
@@ -83,7 +83,7 @@ export default function DoctorApp() {
         onProjector={setProjector}
       />
 
-      <div className="flex flex-1 flex-col min-[1100px]:grid min-[1100px]:min-h-0 min-[1100px]:grid-cols-[minmax(20rem,24rem)_1fr]">
+      <div className="flex min-w-0 flex-1 flex-col min-[1100px]:grid min-[1100px]:min-h-0 min-[1100px]:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)]">
         <aside className="flex flex-col border-b border-rule bg-paper max-[1099px]:max-h-[60vh] min-[1100px]:min-h-0 min-[1100px]:border-r min-[1100px]:border-b-0">
           <AlertInbox state={alerts} patientName={name} onOpenDoc={setDocId} />
         </aside>
@@ -98,9 +98,9 @@ export default function DoctorApp() {
           {patient.loading && !p && <p className="text-ink-soft">Се вчитува картонот на пациентот…</p>}
 
           {p && (
-            <div className="grid gap-5">
+            <div className="grid min-w-0 grid-cols-1 gap-5">
               <PatientIdentity p={p} />
-              <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]">
+              <div className="grid min-w-0 grid-cols-1 items-start gap-5 min-[1440px]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
                 <div className="grid min-w-0 gap-5">
                   <GlucosePanel />
                   <BriefPanel onOpenDoc={setDocId} />

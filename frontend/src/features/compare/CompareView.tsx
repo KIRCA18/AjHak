@@ -47,11 +47,11 @@ export function CompareView({ onClose }: { onClose: () => void }) {
 
   return (
     <div ref={root} role="dialog" aria-modal="true" aria-labelledby="compare-title"
-      className="fixed inset-0 z-30 flex flex-col bg-paper text-ink">
-      <header className="border-b border-rule bg-sheet px-6 py-4 lg:px-10">
+      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-paper text-ink lg:overflow-hidden">
+      <header className="shrink-0 border-b border-rule bg-sheet px-4 py-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h1 id="compare-title" className="text-2xl font-semibold">Исто прашање, два одговора</h1>
-          <p className="text-lg text-ink-soft">Лево без картон, десно со клиничката меморија на пациентот.</p>
+          <h1 id="compare-title" className="text-xl font-semibold sm:text-2xl">Исто прашање, два одговора</h1>
+          <p className="text-base text-ink-soft sm:text-lg">Лево без картон, десно со клиничката меморија на пациентот.</p>
           <button type="button" onClick={onClose}
             className="ml-auto rounded-[var(--radius-control)] border border-rule px-4 py-2 text-base hover:bg-stamp-wash">
             Затвори
@@ -64,7 +64,7 @@ export function CompareView({ onClose }: { onClose: () => void }) {
             ref={input}
             value={prompt}
             onChange={e => setPrompt(e.target.value)}
-            className="min-w-[16rem] flex-1 rounded-[var(--radius-control)] border border-rule bg-paper px-4 py-3 font-serif text-xl outline-none focus:border-stamp"
+            className="w-full min-w-0 flex-auto rounded-[var(--radius-control)] border border-rule bg-paper px-4 py-3 font-serif text-base outline-none focus:border-stamp sm:w-auto sm:flex-1 sm:text-xl"
           />
           <button type="submit" disabled={!prompt.trim()}
             className="rounded-[var(--radius-control)] bg-stamp px-6 py-3 text-lg font-medium text-sheet hover:bg-stamp/90 disabled:opacity-50">
@@ -84,7 +84,7 @@ export function CompareView({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-6 py-5 lg:grid-cols-2 lg:overflow-hidden lg:px-10">
+      <div className="grid min-w-0 shrink-0 grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:overflow-hidden lg:px-10">
         <CompareColumn mode="baseline" title="Општ модел без вашиот картон" subtitle="Не знае ништо за пациентот. Без проверки."
           s={baseline.state} facts={facts} onOpenDoc={setDocId} />
         <CompareColumn mode="grounded" title="Везилка со клиничка меморија" subtitle="Картон, проверка на лекови и проверка на одговорот."

@@ -43,7 +43,7 @@ export function LabsTable({ labs, onOpenDoc }: { labs: Lab[]; onOpenDoc: (id: st
       title="Лабораториски наоди"
       id="labs-title"
       actions={
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {prevDoc && <SourceStamp docId={prevDoc} date={prevDate} onOpen={onOpenDoc} />}
           {latestDoc && <SourceStamp docId={latestDoc} date={latestDate} onOpen={onOpenDoc} />}
         </div>
@@ -52,8 +52,8 @@ export function LabsTable({ labs, onOpenDoc }: { labs: Lab[]; onOpenDoc: (id: st
       {rows.length === 0 ? (
         <p className="px-5 pb-4 text-sm text-ink-soft">Нема лабораториски наоди во картонот.</p>
       ) : (
-        <div className="overflow-x-auto px-2 pb-3">
-          <table className="w-full border-collapse text-sm">
+        <div className="overflow-x-auto px-2 pb-3" role="region" aria-label="Споредба на лабораториски наоди" tabIndex={0}>
+          <table className="w-full min-w-[560px] border-collapse text-sm">
             <caption className="sr-only">Последни и претходни вредности по анализа</caption>
             <thead>
               <tr className="text-left text-xs text-ink-soft">

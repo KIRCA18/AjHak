@@ -73,26 +73,26 @@ function Shell() {
   const layout = useLayout()
   useAskNavigation()
   return (
-    <div className="flex h-dvh flex-col bg-paper text-ink">
+    <div className="flex h-dvh min-w-0 flex-col bg-paper text-ink">
       <Header layout={layout} />
       {layout === 'mobile' && (
         <main className="relative min-h-0 flex-1 overflow-hidden"><Outlet /></main>
       )}
       {layout === 'tablet' && (
-        <div className="grid min-h-0 flex-1 grid-cols-[300px_1fr]">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
           <aside aria-label="Вашиот картон и глукоза" className="vz-scroll relative min-h-0 space-y-6 overflow-y-auto border-r border-rule px-4 py-5">
             <GlucosePanel chartHeight={120} />
             <MemoryRail />
           </aside>
-          <main className="relative min-h-0 overflow-hidden"><Outlet /></main>
+          <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
         </div>
       )}
       {layout === 'desktop' && (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(280px,320px)_1fr_minmax(320px,360px)]">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(240px,280px)_minmax(0,1fr)_minmax(280px,320px)] xl:grid-cols-[minmax(280px,320px)_minmax(0,1fr)_minmax(320px,360px)]">
           <aside aria-label="Што знам за вас" className="vz-scroll relative min-h-0 overflow-y-auto border-r border-rule px-5 py-5">
             <MemoryRail />
           </aside>
-          <main className="relative min-h-0 overflow-hidden"><Outlet /></main>
+          <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
           <aside aria-label="Глукоза, терапија и дневник" className="vz-scroll relative min-h-0 space-y-4 overflow-y-auto border-l border-rule px-4 py-5">
             <GlucosePanel />
             <TherapyToday compact />

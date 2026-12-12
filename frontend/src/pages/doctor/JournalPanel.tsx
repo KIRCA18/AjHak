@@ -34,10 +34,10 @@ export function JournalPanel() {
           {entries.map(e => {
             const m = measurementsText(e.measurements)
             return (
-              <li key={e.id} className="grid grid-cols-[4.75rem_5.5rem_1fr] gap-x-3 border-t border-rule/60 py-1.5 text-sm first:border-t-0">
+              <li key={e.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-t border-rule/60 py-1.5 text-sm first:border-t-0">
                 <span className="tabular text-xs leading-5 text-ink-soft">{ddmm(e.ts)} {hhmm(e.ts)}</span>
                 <span className={`text-xs leading-5 ${e.kind === 'symptom' ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{kindLabel[e.kind]}</span>
-                <span className="min-w-0">
+                <span className="col-span-2 min-w-0 pt-1">
                   {e.text}
                   {m && <span className="tabular text-ink-soft"> {e.text ? `(${m})` : m}</span>}
                   {sourceLabel[e.source] && <span className="text-xs text-ink-soft">, {sourceLabel[e.source]}</span>}

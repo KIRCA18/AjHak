@@ -89,7 +89,7 @@ export function Composer() {
           onChange={e => setText(e.target.value)}
           onKeyDown={onKey}
           placeholder={layout === 'mobile' ? 'Вашето прашање' : 'Прашајте за вашите наоди, терапија или исхрана'}
-          className="vz-bare max-h-42 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug text-ink placeholder:text-ink-soft/80 focus:outline-none"
+          className="vz-bare max-h-42 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug text-ink placeholder:text-ink-soft/80 focus:outline-none"
         />
         {canRecord && (
           <button

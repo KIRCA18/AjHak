@@ -69,14 +69,14 @@ export function CompareColumn({ mode, title, subtitle, s, facts, onOpenDoc }: {
 
   return (
     <section aria-labelledby={`col-${mode}`} aria-busy={s.status === 'streaming'}
-      className={`flex min-h-0 flex-col rounded-[var(--radius-sheet)] border ${grounded ? 'border-stamp/40 bg-sheet' : 'border-rule bg-paper'}`}>
-      <header className={`border-b px-6 py-4 ${grounded ? 'border-stamp/30 bg-stamp-wash' : 'border-rule'}`}>
+      className={`flex min-w-0 flex-col rounded-[var(--radius-sheet)] border lg:min-h-0 ${grounded ? 'border-stamp/40 bg-sheet' : 'border-rule bg-paper'}`}>
+      <header className={`shrink-0 border-b px-4 py-4 sm:px-6 ${grounded ? 'border-stamp/30 bg-stamp-wash' : 'border-rule'}`}>
         <h2 id={`col-${mode}`} className={`text-2xl leading-tight font-semibold ${grounded ? 'text-stamp' : ''}`}>{title}</h2>
         <p className="mt-0.5 text-base text-ink-soft">{subtitle}</p>
         <div className="mt-2"><ModelBadge s={s} /></div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5" aria-live="off">
+      <div className="min-w-0 px-4 py-5 sm:px-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto" aria-live="off">
         {s.status === 'idle' && <p className="text-lg text-ink-soft">Поставете прашање погоре за да ги споредите одговорите.</p>}
 
         {s.emergency && (

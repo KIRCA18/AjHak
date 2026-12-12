@@ -17,13 +17,13 @@ function LiveDot() {
 export function Header({ layout }: { layout: Layout }) {
   const { profile } = usePatientData()
   return (
-    <header className="flex min-h-14 items-center gap-3 border-b border-rule bg-sheet px-4 py-2 md:gap-5 md:px-6">
+    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-rule bg-sheet px-3 py-2 md:gap-x-5 md:px-6 pt-[max(0.5rem,env(safe-area-inset-top))]">
       <a href="/" className="flex shrink-0 items-center gap-2 rounded-[var(--radius-control)]" aria-label="Везилка Здравје, почетна">
-        <VezilkaMark className="size-7" />
-        <span className="text-base font-semibold text-ink md:text-lg">Везилка Здравје</span>
+        <VezilkaMark className="size-6 shrink-0 sm:size-7" />
+        <span className="text-sm font-semibold text-ink sm:text-base md:text-lg">Везилка Здравје</span>
       </a>
       {layout !== 'mobile' && <TopNav />}
-      <div className="ml-auto flex min-w-0 items-center gap-3 md:gap-4">
+      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 md:flex-none md:gap-4">
         <div className="min-w-0 text-right leading-tight">
           {profile
             ? <p className="truncate text-sm font-medium text-ink">{layout === 'mobile' ? profile.fullName.split(' ')[0] : profile.fullName}, <span className="tabular">{profile.age}</span> год.</p>
