@@ -16,11 +16,12 @@ function EmptyState() {
   const { profile } = usePatientData()
   const { send } = useChat()
   const first = profile?.fullName.split(' ')[0]
+  // Vertical spacing follows the viewport height, with no bottom padding, so the welcome never scrolls when it fits.
   return (
-    <div className="vz-welcome mx-auto w-full max-w-xl pb-6 pt-7 sm:pt-12 lg:pt-16">
-      <div className="mb-7 inline-flex size-14 items-center justify-center rounded-[var(--radius-sheet)] bg-sheet ring-1 ring-rule/60"><VezilkaMark className="size-9" /></div>
-      <h1 className="font-serif text-2xl font-medium leading-tight tracking-tight text-ink sm:text-3xl">{greeting()}{first ? <>,<br /><span className="italic text-stamp">{first}.</span></> : '.'}</h1>
-      <div className="mt-8 sm:mt-10"><Suggestions onPick={send} /></div>
+    <div className="vz-welcome mx-auto w-full max-w-xl pt-[clamp(0.5rem,12vh_-_3.5rem,4rem)]">
+      <div className="mb-[clamp(1rem,4vh,1.75rem)] inline-flex size-14 items-center justify-center rounded-[var(--radius-sheet)] bg-sheet ring-1 ring-rule/60"><VezilkaMark className="size-9" /></div>
+      <h1 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">{greeting()}{first ? <>,<br /><span className="text-stamp">{first}.</span></> : '.'}</h1>
+      <div className="mt-[clamp(1.25rem,5vh,2.5rem)]"><Suggestions onPick={send} /></div>
     </div>
   )
 }

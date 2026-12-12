@@ -46,8 +46,9 @@ full-bleed `alarm` with white text.
 ## Layout
 Desktop patient view (≥1100 px), three columns: conversation history, the conversation, and a compact side panel.
 The patient shell follows a clinical-journal direction: a continuous `ink` brand and conversation rail anchors the left,
-while the main area stays `paper` and the graphs sit on `sheet` surfaces. The welcome screen uses a large Literata
-greeting with the patient's first name in italic `stamp`, followed by numbered question rows. Navigation has a simple
+while the main area stays `paper` and the graphs sit on `sheet` surfaces. The welcome screen uses a large Golos Text
+greeting (semibold) with the patient's first name in `stamp`, followed by numbered question rows. Its vertical spacing
+scales with the viewport height and it has no bottom padding, so it never scrolls when it fits. Navigation has a simple
 stamp-colored underline. Health widgets share a compact instrument icon, title, device link and graph frame.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
