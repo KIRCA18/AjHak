@@ -47,7 +47,7 @@ public class OpenAiTextToSpeechService implements TextToSpeechService {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body), StandardCharsets.UTF_8))
                     .build();
-            HttpResponse<byte[]> resp = MediaHttp.send(http, req);
+            HttpResponse<byte[]> resp = MediaHttp.send(http, req, props.modelOrEmpty(), timeout.multipliedBy(2));
             String ct = resp.headers().firstValue("Content-Type").orElse("audio/wav");
             byte[] bytes = resp.body();
             if (bytes == null || bytes.length < 64 || ct.toLowerCase().contains("json") || ct.toLowerCase().startsWith("text/")) {

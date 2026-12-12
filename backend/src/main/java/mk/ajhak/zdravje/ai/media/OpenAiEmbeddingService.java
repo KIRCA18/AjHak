@@ -76,7 +76,7 @@ public class OpenAiEmbeddingService implements EmbeddingService {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body), StandardCharsets.UTF_8))
                 .build();
-        JsonNode root = json.readTree(MediaHttp.send(http, req).body());
+        JsonNode root = json.readTree(MediaHttp.send(http, req, props.modelOrEmpty(), timeout.multipliedBy(2)).body());
         JsonNode data = root.path("data");
         if (!data.isArray() || data.size() != batch.size()) {
             throw new IllegalStateException("unexpected embeddings response (" + data.size() + " vectors for " + batch.size() + " inputs)");

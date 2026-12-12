@@ -45,7 +45,7 @@ public class OpenAiSpeechToTextService implements SpeechToTextService {
                     .header("Content-Type", mp.contentType())
                     .POST(HttpRequest.BodyPublishers.ofByteArray(mp.build()))
                     .build();
-            String body = new String(MediaHttp.send(http, req).body(), StandardCharsets.UTF_8).strip();
+            String body = new String(MediaHttp.send(http, req, props.modelOrEmpty(), timeout.multipliedBy(2)).body(), StandardCharsets.UTF_8).strip();
             String text = body.startsWith("{") ? json.readTree(body).path("text").asString("") : body;
             stats.success(System.currentTimeMillis() - t0);
             return text.strip();

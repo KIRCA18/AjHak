@@ -21,8 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * OCR target is resolved at call time from route {@code ocr} (switchable via PUT /api/admin/routes):
- * an {@code ai.ocr.<name>} entry (openai-compatible-vision), or any LLM provider (anthropic → image block,
- * openai-compatible → image_url message).
+ * an {@code ai.ocr.<name>} entry ({@code openai-compatible-vision}, or {@code ocr-endpoint} for a Mistral-OCR-shaped
+ * {@code /ocr} endpoint such as paddleocr-v8), or any LLM provider (anthropic → image block, openai-compatible →
+ * image_url message). If the routed target fails, the other configured {@code ai.ocr} entries are tried in order.
  */
 public class RoutedOcrService implements OcrService {
     public static final String INSTRUCTION =
@@ -33,6 +34,7 @@ public class RoutedOcrService implements OcrService {
     private final DefaultModelRouter router;
     private final Map<String, ProviderProps> ocrProps;
     private final Map<String, OpenAiCompatibleProvider> ocrClients = new LinkedHashMap<>();
+    private final Map<String, OcrEndpointClient> ocrEndpoints = new LinkedHashMap<>();
     private final Map<String, CallStats> stats = new ConcurrentHashMap<>();
 
     public RoutedOcrService(DefaultModelRouter router, Map<String, ProviderProps> ocrProps,
@@ -40,14 +42,19 @@ public class RoutedOcrService implements OcrService {
         this.router = router;
         this.ocrProps = Map.copyOf(ocrProps);
         // OCR of a full page can be slow: allow 3x the chat idle timeout
-        ocrProps.forEach((name, p) -> ocrClients.put(name, new OpenAiCompatibleProvider(name, p, http, json, timeout.multipliedBy(3))));
+        ocrProps.forEach((name, p) -> {
+            if (OcrEndpointClient.TYPE.equals(p.typeOr(""))) ocrEndpoints.put(name, new OcrEndpointClient(p, http, json, timeout.multipliedBy(3)));
+            else ocrClients.put(name, new OpenAiCompatibleProvider(name, p, http, json, timeout.multipliedBy(3)));
+        });
     }
 
     @Override
     public boolean available() {
-        String target = providerName();
-        OpenAiCompatibleProvider ocr = ocrClients.get(target);
-        if (ocr != null) return ocr.configured();
+        return targetConfigured(providerName()) || ocrProps.keySet().stream().anyMatch(this::entryConfigured);
+    }
+
+    private boolean targetConfigured(String target) {
+        if (ocrProps.containsKey(target)) return entryConfigured(target);
         return router.provider(target).map(p -> isVisionCapable(p) && p.configured()).orElse(false);
     }
 
@@ -57,29 +64,58 @@ public class RoutedOcrService implements OcrService {
     }
 
     public Map<String, ProviderProps> ocrEntries() { return ocrProps; }
-    public boolean entryConfigured(String name) { OpenAiCompatibleProvider p = ocrClients.get(name); return p != null && p.configured(); }
+    public boolean entryConfigured(String name) {
+        OcrEndpointClient e = ocrEndpoints.get(name);
+        if (e != null) return e.configured();
+        OpenAiCompatibleProvider p = ocrClients.get(name);
+        return p != null && p.configured();
+    }
     public CallStats stats(String name) { return stats.computeIfAbsent(name, n -> new CallStats()); }
 
     @Override
     public String extract(byte[] image, String filename, String contentType) throws Exception {
         String target = providerName();
         String mediaType = mediaType(filename, contentType);
+        Exception first;
+        try {
+            return extractWith(target, image, mediaType);
+        } catch (Exception e) {
+            first = e;
+        }
+        for (String name : ocrProps.keySet()) {
+            if (name.equals(target) || !entryConfigured(name)) continue;
+            log.warn("OCR by {} failed ({}), trying {}", target, CallStats.describe(first), name);
+            try {
+                return extractWith(name, image, mediaType);
+            } catch (Exception e) {
+                first.addSuppressed(e);
+            }
+        }
+        throw first;
+    }
+
+    private String extractWith(String target, byte[] image, String mediaType) throws Exception {
         long t0 = System.currentTimeMillis();
         try {
             String text;
-            OpenAiCompatibleProvider ocr = ocrClients.get(target);
-            LlmProvider llm = ocr != null ? ocr : router.provider(target).orElse(null);
-            if (llm == null) throw new IllegalStateException("OCR route points to unknown provider '" + target + "'");
-            if (!llm.configured()) throw new IllegalStateException("OCR provider '" + target + "' is not configured");
-            if (llm instanceof AnthropicProvider a) {
-                text = a.vision(image, mediaType, INSTRUCTION, MAX_TOKENS);
-            } else if (llm instanceof OpenAiCompatibleProvider o) {
-                if ("application/pdf".equals(mediaType)) {
-                    throw new UnsupportedOperationException("PDF OCR needs an image (or route ocr to an anthropic provider)");
-                }
-                text = o.completeVision(image, mediaType, INSTRUCTION, MAX_TOKENS);
+            OcrEndpointClient endpoint = ocrEndpoints.get(target);
+            if (endpoint != null) {
+                text = endpoint.extract(image, mediaType);
             } else {
-                throw new IllegalStateException("provider '" + target + "' cannot do OCR");
+                OpenAiCompatibleProvider ocr = ocrClients.get(target);
+                LlmProvider llm = ocr != null ? ocr : router.provider(target).orElse(null);
+                if (llm == null) throw new IllegalStateException("OCR route points to unknown provider '" + target + "'");
+                if (!llm.configured()) throw new IllegalStateException("OCR provider '" + target + "' is not configured");
+                if (llm instanceof AnthropicProvider a) {
+                    text = a.vision(image, mediaType, INSTRUCTION, MAX_TOKENS);
+                } else if (llm instanceof OpenAiCompatibleProvider o) {
+                    if ("application/pdf".equals(mediaType)) {
+                        throw new UnsupportedOperationException("PDF OCR needs an image (or route ocr to an anthropic provider)");
+                    }
+                    text = o.completeVision(image, mediaType, INSTRUCTION, MAX_TOKENS);
+                } else {
+                    throw new IllegalStateException("provider '" + target + "' cannot do OCR");
+                }
             }
             long ms = System.currentTimeMillis() - t0;
             stats(target).success(ms);

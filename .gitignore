@@ -8,3 +8,5 @@ uploads/
 .idea/
 .vscode/
 backend/.mvn/wrapper/maven-wrapper.jar
+.playwright-mcp/
+.stack-data/

@@ -7,6 +7,7 @@ import mk.ajhak.zdravje.ai.config.AiProperties.ProviderProps;
 import mk.ajhak.zdravje.ai.support.Endpoints;
 import mk.ajhak.zdravje.ai.support.HttpStatusException;
 import mk.ajhak.zdravje.ai.support.IdleWatchdog;
+import mk.ajhak.zdravje.ai.support.ModelGate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
@@ -134,6 +135,10 @@ public class OpenAiCompatibleProvider implements LlmProvider {
     }
 
     private String post(ObjectNode body, Consumer<String> onToken) throws Exception {
+        return ModelGate.run(ModelGate.key(props.baseUrl(), model()), timeout.multipliedBy(2), () -> send(body, onToken));
+    }
+
+    private String send(ObjectNode body, Consumer<String> onToken) throws Exception {
         HttpRequest.Builder rb = HttpRequest.newBuilder(Endpoints.resolve(props.baseUrl(), "/chat/completions"))
                 .timeout(timeout) // until response headers arrive
                 .header("Content-Type", "application/json")

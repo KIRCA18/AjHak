@@ -3,6 +3,7 @@ package mk.ajhak.zdravje.ai.media;
 import mk.ajhak.zdravje.ai.config.AiProperties.ProviderProps;
 import mk.ajhak.zdravje.ai.support.Endpoints;
 import mk.ajhak.zdravje.ai.support.HttpStatusException;
+import mk.ajhak.zdravje.ai.support.ModelGate;
 
 import java.io.ByteArrayOutputStream;
 import java.net.http.HttpClient;
@@ -22,7 +23,12 @@ final class MediaHttp {
         return b;
     }
 
-    static HttpResponse<byte[]> send(HttpClient http, HttpRequest req) throws Exception {
+    /** Sends through {@link ModelGate}: one request in flight per host + model. */
+    static HttpResponse<byte[]> send(HttpClient http, HttpRequest req, String model, Duration maxWait) throws Exception {
+        return ModelGate.run(ModelGate.key(req.uri().toString(), model), maxWait, () -> send(http, req));
+    }
+
+    private static HttpResponse<byte[]> send(HttpClient http, HttpRequest req) throws Exception {
         HttpResponse<byte[]> resp = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
         if (resp.statusCode() / 100 != 2) {
             byte[] body = resp.body() == null ? new byte[0] : resp.body();

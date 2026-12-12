@@ -9,6 +9,9 @@ server:
 spring:
   application:
     name: zdravje
+  config:
+    # Local secrets: a git-ignored KEY=VALUE .env (repo root or backend/). Real env vars still win.
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
   datasource:
     # local: docker compose up -d db  |  Render/Supabase: set DATABASE_URL (jdbc:postgresql://...), DATABASE_USER, DATABASE_PASSWORD
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/zdravje}
@@ -72,7 +75,7 @@ ai:
     intent: ${AI_ROUTE_INTENT:qwen}
     brief: ${AI_ROUTE_BRIEF:qwen}
     insight: ${AI_ROUTE_INSIGHT:qwen}
-    ocr: ${AI_ROUTE_OCR:vezilka-ocr}
+    ocr: ${AI_ROUTE_OCR:paddle-ocr}
   fallback-chain: ${AI_FALLBACK_CHAIN:qwen,gemma,claude,openai-compat,scripted}
   embeddings:
     type: openai-compatible   # POST {base}/embeddings
@@ -92,7 +95,12 @@ ai:
     api-key: ${VEZILKA_TTS_KEY:${VEZILKA_API_KEY:}}
     model: ${VEZILKA_TTS_MODEL:k2-fsa/OmniVoice}
     voice: ${VEZILKA_TTS_VOICE:default}
-  ocr:
+  ocr:                                 # if the routed entry fails, the other configured entries are tried in order
+    paddle-ocr:
+      type: ocr-endpoint               # POST {base}/ocr (Mistral OCR shape); PaddleOCR fine-tuned for Macedonian Cyrillic
+      base-url: ${VEZILKA_PADDLE_OCR_URL:${VEZILKA_OCR_URL:}}
+      api-key: ${VEZILKA_PADDLE_OCR_KEY:${VEZILKA_OCR_KEY:${VEZILKA_API_KEY:}}}
+      model: ${VEZILKA_PADDLE_OCR_MODEL:paddleocr-v8}
     vezilka-ocr:
       type: openai-compatible-vision   # chat/completions with an image_url part
       base-url: ${VEZILKA_OCR_URL:}
