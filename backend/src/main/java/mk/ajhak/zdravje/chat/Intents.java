@@ -33,6 +33,19 @@ public final class Intents {
     static final List<String> MI_WOMEN_A = List.of("гади", "гадење", "ладна пот", "облева", "потам");
     static final List<String> MI_WOMEN_B = List.of("вилиц", "плешк", "лопатк");
 
+    /** "How am I doing?" check-ins: answered with a short overview of the record, never with a counter-question. */
+    static final List<String> OVERVIEW = List.of("како сум", "како ми е здрав", "како ми е состојб", "како стојам",
+            "мојата состојба", "моја состојба", "општа состојба", "здравствена состојба", "дали сум добро",
+            "дали сум во ред", "сè во ред со мене", "се во ред со мене", "како ми се резултат");
+
+    /** Search terms that pull the documents an overview draws on (latest labs, discharge letter, specialist reports). */
+    static final String OVERVIEW_QUERY = " последен лабораториски наод отпусна листа специјалистички извештај терапија дијагнози";
+
+    /** True for a general check-in such as "Како сум?" (deterministic, no LLM). */
+    public static boolean overview(String message) {
+        return any(norm(message), OVERVIEW);
+    }
+
     /** "drug" | "record" | "symptom" | "lifestyle" | "general". */
     public static String classify(String message, boolean drugMentioned) {
         if (drugMentioned) return "drug";

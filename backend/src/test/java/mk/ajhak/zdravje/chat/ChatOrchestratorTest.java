@@ -199,6 +199,11 @@ class ChatOrchestratorTest {
         assertEquals("symptom", Intents.classify("Ми се врти и ми се гади", false));
         assertEquals("lifestyle", Intents.classify("Што да јадам за вечера?", false));
         assertEquals("general", Intents.classify("Здраво", false));
+        assertEquals("general", Intents.classify("Како сум", false));
+        assertTrue(Intents.overview("Како сум"));
+        assertTrue(Intents.overview("Како ми е здравјето?"));
+        assertTrue(Intents.overview("Дали сум добро?"));
+        assertFalse(Intents.overview("Здраво"));
         assertEquals("drug", Intents.classify("бруфен", true));
         assertEquals("missing-data-cholesterol-2018", Intents.fallbackKey("Колку ми беше холестеролот во 2018?", "record", null));
         assertEquals("glucose-high-meal", Intents.fallbackKey("Шеќерот ми е 15,8 после вечера", "lifestyle", null));

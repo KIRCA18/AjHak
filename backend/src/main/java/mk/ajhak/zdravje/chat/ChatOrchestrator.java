@@ -62,6 +62,17 @@ public class ChatOrchestrator implements ChatEngine {
     static final String SAFE_MK = "Не можам да дадам сигурен одговор на ова прашање врз основа на вашиот картон. "
             + "Ве молиме, обратете се кај вашиот матичен лекар.";
     static final int MAX_TOKENS = 800;
+    /** Appended for "Како сум?" check-ins (Intents.overview): an overview from the record, not a counter-question. */
+    static final String OVERVIEW_TASK = """
+
+
+            ## ЗАДАЧА
+            Пациентот општо прашува како е со здравјето. Не барајте појаснување и не враќајте прашање. Дадете краток преглед \
+            само од делот „КАРТОН“, „СЕНЗОР ЗА ГЛУКОЗА“ и „ИЗВАДОЦИ ОД ДОКУМЕНТИ“: главните состојби и што покажуваат \
+            последните наоди (што е стабилно, што е подобрено, на што да се внимава), со извор по секое тврдење. \
+            Завршете со една реченица дека матичниот лекар ја дава проценката, и најмногу една понуда за што можете \
+            да објасните подетално.
+            """;
     private static final Pattern TAG = Pattern.compile("\\[\\s*((?:[DU]\\d+)(?:\\s*[,;]\\s*[DU]\\d+)*)\\s*]");
     private static final Pattern TAG_ID = Pattern.compile("[DU]\\d+");
 
@@ -189,8 +200,10 @@ public class ChatOrchestrator implements ChatEngine {
             if (drug != null) sink.emit("drug_check", drug);
         }
 
-        // d. retrieval
-        List<Citation> retrieved = safe(() -> retriever.search(message, retrievalK), List.<Citation>of(), "retrieval");
+        // d. retrieval ("Како сум?" alone matches no passage: widen the query to the documents an overview draws on)
+        boolean overview = drug == null && Intents.overview(message);
+        String query = overview ? message + Intents.OVERVIEW_QUERY : message;
+        List<Citation> retrieved = safe(() -> retriever.search(query, retrievalK), List.<Citation>of(), "retrieval");
         if (retrieved == null) retrieved = List.of();
         sink.emit("citations", retrieved);
 
@@ -198,6 +211,7 @@ public class ChatOrchestrator implements ChatEngine {
         List<Fact> facts = safe(records::facts, List.<Fact>of(), "facts");
         GlucoseReading reading = latestGlucose();
         String system = buildGroundedSystem(facts, reading, drug, retrieved);
+        if (overview) system += OVERVIEW_TASK;
         List<LlmMessage> msgs = new ArrayList<>(memory.history(convId));
         msgs.add(LlmMessage.user(message));
         String key = Intents.fallbackKey(message, intent, productId);
