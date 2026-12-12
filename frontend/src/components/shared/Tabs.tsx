@@ -17,7 +17,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, classNam
     refs.current[next]?.focus()
   }
   return (
-    <div role="tablist" aria-label={label} className={`flex min-w-0 flex-wrap gap-1 ${className}`}>
+    <div role="tablist" aria-label={label} className={`du-tabs du-tabs-box flex min-w-0 flex-wrap gap-1 bg-paper ${className}`}>
       {items.map((t, i) => {
         const selected = t.key === value
         return (
@@ -31,8 +31,8 @@ export function Tabs<K extends string>({ items, value, onChange, label, classNam
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.key)}
             onKeyDown={e => onKey(e, i)}
-            className={`min-h-11 rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors ${
-              selected ? 'bg-stamp-wash text-stamp' : 'text-ink-soft hover:bg-sheet hover:text-ink'
+            className={`du-tab h-11 min-h-11 rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors ${
+              selected ? 'du-tab-active bg-sheet text-stamp' : 'text-ink-soft hover:bg-sheet hover:text-ink'
             }`}
           >
             {t.label}

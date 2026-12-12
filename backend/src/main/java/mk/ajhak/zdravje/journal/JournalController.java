@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.util.List;
@@ -22,8 +23,11 @@ public class JournalController {
 
     private final JournalService journal;
 
-    public JournalController(JournalService journal) {
+    private final JsonMapper json;
+
+    public JournalController(JournalService journal, JsonMapper json) {
         this.journal = journal;
+        this.json = json;
     }
 
     /** Newest first. */
@@ -47,7 +51,24 @@ public class JournalController {
     @PostMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public JournalService.Result photo(@RequestParam("file") MultipartFile file,
                                        @RequestParam(value = "caption", required = false) String caption,
-                                       @RequestParam(value = "kind", required = false) String kind) throws IOException {
-        return journal.addPhoto(file.getBytes(), file.getContentType(), caption, kind);
+                                       @RequestParam(value = "kind", required = false) String kind,
+                                       @RequestParam(value = "measurements", required = false) String measurements,
+                                       @RequestParam(value = "ocrText", required = false) String ocrText) throws IOException {
+        return journal.addPhoto(file.getBytes(), file.getContentType(), caption, kind, parse(measurements), ocrText);
+    }
+
+    /** OCR only; nothing is saved. */
+    @PostMapping(path = "/photo/read", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public JournalService.PhotoReading readPhoto(@RequestParam("file") MultipartFile file) throws IOException {
+        return journal.readPhoto(file.getBytes(), file.getContentType());
+    }
+
+    private JournalEntry.Measurements parse(String measurements) {
+        if (measurements == null || measurements.isBlank()) return null;
+        try {
+            return json.readValue(measurements, JournalEntry.Measurements.class);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Мерењата не се во исправен формат.");
+        }
     }
 }

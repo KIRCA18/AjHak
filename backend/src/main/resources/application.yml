@@ -76,6 +76,7 @@ ai:
     brief: ${AI_ROUTE_BRIEF:qwen}
     insight: ${AI_ROUTE_INSIGHT:qwen}
     ocr: ${AI_ROUTE_OCR:paddle-ocr}
+    device: ${AI_ROUTE_DEVICE:qwen}      # reads journal photos of measuring devices; needs a vision model
   fallback-chain: ${AI_FALLBACK_CHAIN:qwen,gemma,claude,openai-compat,scripted}
   embeddings:
     type: openai-compatible   # POST {base}/embeddings

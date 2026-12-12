@@ -28,6 +28,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RoutedOcrService implements OcrService {
     public static final String INSTRUCTION =
             "Extract all text from this medical document as Markdown, preserving tables. Do not translate.";
+    public static final String DEVICE_INSTRUCTION =
+            "Read the measuring device in this photo. Copy only the large digits shown on its screen, not the small "
+            + "scale marks beside it. Answer with plain lines only, like SYS: n, DIA: n, PULSE: n, or "
+            + "GLUCOSE: n mmol/L. If there is no measuring device, transcribe the visible text, or answer NONE.";
     static final int MAX_TOKENS = 4096;
     private static final Logger log = LoggerFactory.getLogger(RoutedOcrService.class);
 
@@ -92,6 +96,32 @@ public class RoutedOcrService implements OcrService {
             }
         }
         throw first;
+    }
+
+    /**
+     * Device screens need a vision model that can be told what to look for, so this uses route {@code device}
+     * (an LLM provider). If that fails, the document OCR chain is used.
+     */
+    @Override
+    public String readDevice(byte[] image, String filename, String contentType) throws Exception {
+        String target = router.providerFor(Route.DEVICE);
+        LlmProvider llm = router.provider(target).filter(p -> isVisionCapable(p) && p.configured()).orElse(null);
+        if (llm != null) {
+            long t0 = System.currentTimeMillis();
+            try {
+                String mediaType = mediaType(filename, contentType);
+                String text = llm instanceof AnthropicProvider a
+                        ? a.vision(image, mediaType, DEVICE_INSTRUCTION, MAX_TOKENS)
+                        : ((OpenAiCompatibleProvider) llm).completeVision(image, mediaType, DEVICE_INSTRUCTION, MAX_TOKENS);
+                stats(target).success(System.currentTimeMillis() - t0);
+                log.info("Device photo read by {} ({} ms)", target, System.currentTimeMillis() - t0);
+                return "NONE".equalsIgnoreCase(text.strip()) ? "" : text;
+            } catch (Exception e) {
+                stats(target).failure(System.currentTimeMillis() - t0, e);
+                log.warn("Device photo reading by {} failed ({}), using OCR", target, CallStats.describe(e));
+            }
+        }
+        return extract(image, filename, contentType);
     }
 
     private String extractWith(String target, byte[] image, String mediaType) throws Exception {

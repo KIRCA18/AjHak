@@ -5,7 +5,7 @@ Single source of truth. Base path `/api`. JSON uses camelCase. Timestamps are IS
 `backend/src/main/java/mk/ajhak/zdravje/api/` — change both together.
 
 Frontend base URL: `import.meta.env.VITE_API_BASE` (e.g. `https://zdravje-api.onrender.com`), empty = same origin
-(Vite dev proxy forwards `/api` to `http://localhost:8080`). CORS is open for the configured frontend origin.
+(Vite dev proxy forwards `/api` to `http://localhost:8081`). CORS is open for the configured frontend origin.
 
 ## Types
 
@@ -60,7 +60,7 @@ interface Insight { id: string; kind: "glucose_high"|"glucose_low"; createdAt: s
   reading: GlucoseReading; usedFactIds: string[]; provider: string; }
 
 interface JournalEntry { id: string; ts: string; kind: "meal"|"symptom"|"measurement"|"note"; text: string;
-  source: "text"|"voice"|"photo"; attachments: { url: string; kind: "image"|"audio" }[];
+  source: "text"|"voice"|"photo"; attachments: { url: string; kind: "image"|"audio"; text: string|null /* OCR of an image */ }[];
   measurements: { systolic: number|null; diastolic: number|null; pulse: number|null; weightKg: number|null; glucoseMmol: number|null }; }
 
 interface ValidationReport { action: "ok"|"regenerated"|"stripped";
@@ -133,7 +133,8 @@ Thresholds: `< 3.0` or `> 20.0` → emergency (`EmergencyPayload`, alert critica
 | GET | `/api/journal` | `JournalEntry[]` newest first |
 | POST | `/api/journal` | body `{ kind, text, measurements? }` → `{ entry: JournalEntry, emergency: EmergencyPayload|null }` |
 | POST | `/api/journal/voice` | multipart `file` (webm/ogg/wav) + `kind` → `{ transcript: string, entry, emergency }` |
-| POST | `/api/journal/photo` | multipart `file` + `caption` + `kind` → `{ entry, emergency }` |
+| POST | `/api/journal/photo/read` | multipart `file` → `{ text: string|null, measurements }` (OCR only, nothing saved; fills the journal form) |
+| POST | `/api/journal/photo` | multipart `file` + `caption` + `kind` + optional `measurements` (JSON, values the patient confirmed; used as is) + optional `ocrText` (from `/photo/read`) → `{ entry, emergency }`; the image is OCR'd into `attachments[0].text`, device values (blood pressure, pulse, glucose) are parsed by rules into `measurements` (then `kind` = `measurement`); if OCR fails the photo is still saved |
 | GET | `/api/files/{name}` | uploaded attachment bytes |
 
 ## Speech
@@ -165,7 +166,7 @@ Thresholds: `< 3.0` or `> 20.0` → emergency (`EmergencyPayload`, alert critica
 |---|---|---|
 | GET | `/api/admin/providers` | `{ name, kind: "llm"|"embedding"|"stt"|"tts"|"ocr", type, model, configured, lastLatencyMs, lastError }[]` |
 | POST | `/api/admin/providers/{name}/ping` | `{ ok, latencyMs, sample, error }` |
-| GET | `/api/admin/routes` | `{ routes: Record<"chat"|"baseline"|"intent"|"brief"|"insight"|"ocr", string>, fallbackChain: string[] }` |
+| GET | `/api/admin/routes` | `{ routes: Record<"chat"|"baseline"|"intent"|"brief"|"insight"|"ocr"|"device", string>, fallbackChain: string[] }` |
 | PUT | `/api/admin/routes` | partial `{ routes?: {...}, fallbackChain?: string[] }` → same as GET (takes effect immediately) |
 | POST | `/api/admin/eval` | `{ providers?: string[], promptIds?: string[] }` → `{ results: { provider, promptId, ok, checks: Record<string,boolean>, latencyMs, answer }[], summary: { provider, passed, total, avgLatencyMs }[] }` |
 

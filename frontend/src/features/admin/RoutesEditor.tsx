@@ -10,6 +10,7 @@ const ROUTES: { key: RouteKey; label: string }[] = [
   { key: 'intent', label: 'Препознавање намера' },
   { key: 'brief', label: 'Извештаи за лекарот' },
   { key: 'insight', label: 'Совети за глукоза' },
+  { key: 'device', label: 'Фотографии од апарати' },
   { key: 'ocr', label: 'Читање документи' },
 ]
 

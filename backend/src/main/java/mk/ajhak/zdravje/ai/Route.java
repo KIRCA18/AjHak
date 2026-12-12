@@ -2,7 +2,7 @@ package mk.ajhak.zdravje.ai;
 
 /** Per-task model routes. Each maps to a named provider in application.yml (ai.routes.*), switchable at runtime. */
 public enum Route {
-    CHAT("chat"), BASELINE("baseline"), INTENT("intent"), BRIEF("brief"), INSIGHT("insight"), OCR("ocr");
+    CHAT("chat"), BASELINE("baseline"), INTENT("intent"), BRIEF("brief"), INSIGHT("insight"), OCR("ocr"), DEVICE("device");
 
     private final String key;
     Route(String key) { this.key = key; }

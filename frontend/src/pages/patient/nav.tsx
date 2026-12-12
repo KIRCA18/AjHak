@@ -30,16 +30,20 @@ function useKeepSearch() {
 }
 
 /** Section links in the header (tablet and desktop). */
-export function TopNav() {
+export function TopNav({ desktop = false }: { desktop?: boolean }) {
   const keep = useKeepSearch()
   return (
-    <nav aria-label="Делови" className="order-last flex w-full min-w-0 flex-wrap gap-1 xl:order-none xl:w-auto">
+    <nav aria-label="Делови" className={desktop ? 'min-w-0 px-5' : 'order-last w-full min-w-0'}>
+      <ul className="du-menu du-menu-horizontal flex-wrap gap-1 bg-transparent p-0 text-sm [--du-menu-active-bg:transparent] [--du-menu-active-fg:var(--color-stamp)]">
       {SECTIONS.map(s => (
-        <NavLink key={s.to} to={s.to + keep} end={s.to === '/'}
-          className={({ isActive }) => `rounded-[var(--radius-control)] px-3 py-2 text-sm ${isActive ? 'bg-stamp-wash font-medium text-stamp' : 'text-ink-soft hover:text-ink'}`}>
+        <li key={s.to}>
+        <NavLink to={s.to + keep} end={s.to === '/'}
+          className={({ isActive }) => `min-h-11 rounded-none border-b-2 px-3 py-2 text-sm ${isActive ? 'du-menu-active border-stamp font-semibold' : 'border-transparent text-ink-soft hover:text-ink'}`}>
           {s.label}
         </NavLink>
+        </li>
       ))}
+      </ul>
     </nav>
   )
 }

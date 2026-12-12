@@ -57,8 +57,14 @@ export const api = {
     const fd = new FormData(); fd.append('file', audio, 'voice.webm'); fd.append('kind', kind)
     return req<{ transcript: string; entry: JournalEntry; emergency: EmergencyPayload | null }>('/api/journal/voice', { method: 'POST', body: fd })
   },
-  addJournalPhoto: (file: File, caption: string, kind: JournalKind) => {
+  readJournalPhoto: (file: File) => {
+    const fd = new FormData(); fd.append('file', file)
+    return req<{ text: string | null; measurements: Measurements }>('/api/journal/photo/read', { method: 'POST', body: fd })
+  },
+  addJournalPhoto: (file: File, caption: string, kind: JournalKind, m: Partial<Measurements>, ocrText?: string | null) => {
     const fd = new FormData(); fd.append('file', file); fd.append('caption', caption); fd.append('kind', kind)
+    fd.append('measurements', JSON.stringify(m))
+    if (ocrText) fd.append('ocrText', ocrText)
     return req<{ entry: JournalEntry; emergency: EmergencyPayload | null }>('/api/journal/photo', { method: 'POST', body: fd })
   },
 

@@ -75,7 +75,7 @@ export interface Measurements {
 }
 export interface JournalEntry {
   id: string; ts: string; kind: JournalKind; text: string; source: 'text' | 'voice' | 'photo'
-  attachments: { url: string; kind: 'image' | 'audio' }[]; measurements: Measurements
+  attachments: { url: string; kind: 'image' | 'audio'; text?: string | null }[]; measurements: Measurements
 }
 
 export interface ValidationReport {
@@ -106,7 +106,7 @@ export interface Brief {
 
 export interface Scenario { id: string; label: string; prompt: string }
 
-export type RouteKey = 'chat' | 'baseline' | 'intent' | 'brief' | 'insight' | 'ocr'
+export type RouteKey = 'chat' | 'baseline' | 'intent' | 'brief' | 'insight' | 'ocr' | 'device'
 export interface ProviderStatus {
   name: string; kind: 'llm' | 'embedding' | 'stt' | 'tts' | 'ocr'; type: string; model: string
   configured: boolean; lastLatencyMs: number | null; lastError: string | null

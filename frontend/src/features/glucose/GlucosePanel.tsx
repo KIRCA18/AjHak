@@ -63,14 +63,14 @@ export function GlucoseCompact() {
   if (!latest) return <p className="px-2 text-sm text-ink-soft">{error ?? 'Сè уште нема мерење од сензорот.'}</p>
   const st = statusOf(latest.mmol)
   return (
-    <div className="px-2">
-      <p className="flex items-center gap-2 text-sm" aria-live="polite"
+    <div>
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm" aria-live="polite"
         title={lastReceivedAt ? `Сензор, ${fmtAgo(lastReceivedAt, now)}` : `Сензор, ${fmtTime(latest.ts)}`}>
         <span className={`size-2.5 shrink-0 rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
-        <span className={`text-lg font-semibold leading-none tabular ${STATUS_TEXT[st]}`}>{fmt1(latest.mmol)}</span>
+        <span className={`text-2xl font-semibold leading-none tabular ${STATUS_TEXT[st]}`}>{fmt1(latest.mmol)}</span>
         <span className="text-xs text-ink-soft">mmol/L</span>
         <TrendArrow trend={latest.trend} className={`size-4 ${STATUS_TEXT[st]}`} />
-        <span className="ml-auto text-ink" title={TREND_WORD[latest.trend]}>{STATUS_WORD[st]}</span>
+        <span className="du-badge du-badge-sm ml-auto shrink-0 border-0 bg-paper px-1 text-xs text-ink" title={TREND_WORD[latest.trend]}>{STATUS_WORD[st]}</span>
       </p>
       <div className="mt-1.5" aria-label="График на глукозата во последните 6 часа, целен опсег 3,9 до 10 mmol/L" role="img">
         <GlucoseChart readings={readings} height={84} />
@@ -88,12 +88,12 @@ export function GlucoseStrip() {
   return (
     <div className="bg-sheet px-4">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="flex h-11 w-full items-center gap-2 text-left text-sm">
-        <span className={`size-2.5 rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
+        className="flex min-h-11 w-full flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap py-2 text-left text-sm">
+        <span className={`size-2.5 shrink-0 rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
         <span className="text-ink-soft">Глукоза</span>
         <span className={`font-semibold tabular ${STATUS_TEXT[st]}`}>{fmt1(latest.mmol)}</span>
         <span className="text-xs text-ink-soft">mmol/L</span>
-        <TrendArrow trend={latest.trend} className={`size-4 ${STATUS_TEXT[st]}`} />
+        <TrendArrow trend={latest.trend} className={`size-4 shrink-0 ${STATUS_TEXT[st]}`} />
         <span className="text-ink">{STATUS_WORD[st]}</span>
         <span className="ml-auto text-xs text-stamp">{open ? 'Скриј' : 'График'}</span>
       </button>

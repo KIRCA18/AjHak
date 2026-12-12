@@ -5,6 +5,7 @@ import { useChat } from './ChatContext'
 import { Composer } from './Composer'
 import { InsightMessage } from './InsightMessage'
 import { Suggestions } from './Suggestions'
+import { VezilkaMark } from '../../pages/patient/VezilkaMark'
 
 function greeting(): string {
   const h = new Date().getHours()
@@ -16,9 +17,10 @@ function EmptyState() {
   const { send } = useChat()
   const first = profile?.fullName.split(' ')[0]
   return (
-    <div className="max-w-[60ch] pt-4 md:pt-10">
-      <h1 className="font-serif text-2xl font-semibold leading-tight text-ink">{greeting()}{first ? `, ${first}` : ''}.</h1>
-      <div className="mt-6"><Suggestions onPick={send} /></div>
+    <div className="vz-welcome mx-auto w-full max-w-xl pb-6 pt-7 sm:pt-12 lg:pt-16">
+      <div className="mb-7 inline-flex size-14 items-center justify-center rounded-[var(--radius-sheet)] bg-sheet ring-1 ring-rule/60"><VezilkaMark className="size-9" /></div>
+      <h1 className="font-serif text-2xl font-medium leading-tight tracking-tight text-ink sm:text-3xl">{greeting()}{first ? <>,<br /><span className="italic text-stamp">{first}.</span></> : '.'}</h1>
+      <div className="mt-8 sm:mt-10"><Suggestions onPick={send} /></div>
     </div>
   )
 }
@@ -55,7 +57,7 @@ export function ChatView() {
           })}
         </div>
       </div>
-      <div className="shrink-0 bg-paper px-3 pt-2 md:px-6">
+      <div className="shrink-0 bg-paper px-3 pt-3 md:px-8">
         <div className="mx-auto max-w-3xl"><Composer /></div>
       </div>
     </div>

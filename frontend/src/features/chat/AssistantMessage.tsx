@@ -44,23 +44,48 @@ export function AssistantMessage({ msg }: { msg: AssistantMsg }) {
   const streaming = msg.status === 'streaming'
   const answer = msg.final
   const stripped = msg.validation && msg.validation.action !== 'ok' ? msg.validation : null
+  const drugFocused = Boolean(msg.drugCheck && (!msg.meta || msg.meta.intent === 'drug') && !msg.emergency)
+  const prose = msg.text && (
+    <AnswerMarkdown text={msg.text} citations={msg.citations} onOpenDoc={open}
+      className={`text-ink ${streaming ? 'vz-caret' : ''}`} />
+  )
+  const sources = msg.status === 'done' && msg.citations.length > 0 && (
+    <ul className="mt-4 flex flex-wrap gap-1.5 font-sans" aria-label="Извори од вашиот картон">
+      {msg.citations.map(c => (
+        <li key={c.docId}><SourceStamp docId={c.docId} typeLabel={c.typeLabel} date={c.date} onOpen={open} /></li>
+      ))}
+    </ul>
+  )
+  const playback = msg.status === 'done' && msg.text && (
+    <div className="mt-3 flex flex-wrap items-center gap-2 font-sans">
+      <ReadAloud text={msg.text} />
+      {demo && (answer || msg.meta) && (
+        <span className="ml-auto rounded-[var(--radius-stamp)] border border-rule px-1.5 py-0.5 text-xs text-ink-soft">
+          {providerLabel((answer ?? msg.meta)!.provider, (answer ?? msg.meta)!.model)}{answer?.fallback && answer.provider !== 'scripted' ? ', резервен' : ''}
+          {answer && answer.provider !== 'rules' ? <span className="tabular">, {fmt1(answer.latencyMs / 1000)} s</span> : null}
+        </span>
+      )}
+    </div>
+  )
 
   return (
     <article aria-label="Одговор од Везилка" aria-busy={msg.status === 'thinking' || streaming}
       className="min-h-[5.5rem] rounded-[var(--radius-sheet)] border border-rule bg-sheet px-4 py-4 sm:px-6 sm:py-5">
       {msg.emergency && <EmergencyNote payload={msg.emergency} />}
-      {msg.drugCheck && <div className="mb-4"><DrugCheckCard result={msg.drugCheck} /></div>}
-      {msg.status === 'thinking' && <Thinking />}
+      {msg.drugCheck && <div className="mb-2"><DrugCheckCard result={msg.drugCheck} /></div>}
+      {drugFocused && (msg.status === 'thinking' || streaming)
+        ? <Thinking text="Се подготвува дополнителното објаснување" />
+        : msg.status === 'thinking' && <Thinking />}
 
-      {msg.text && (
-        <AnswerMarkdown text={msg.text} citations={msg.citations} onOpenDoc={open}
-          className={`text-ink ${streaming ? 'vz-caret' : ''}`} />
-      )}
+      {!drugFocused && prose && <div className={msg.drugCheck ? 'mt-4' : undefined}>{prose}</div>}
 
       {msg.status === 'error' && (
-        <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 font-sans">
-          <p className="text-sm text-ink">{msg.error ?? 'Нешто тргна наопаку.'}</p>
-          <Button size="sm" onClick={() => retry(msg.id)} disabled={busy}>Обидете се повторно</Button>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] bg-paper p-3 font-sans">
+          <div role="alert" className="min-w-0">
+            <p className="text-sm font-semibold text-ink">Одговорот е недостапен</p>
+            {msg.error && <p className="mt-0.5 text-sm text-ink-soft">{msg.error}</p>}
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => retry(msg.id)} disabled={busy}>Обидете се повторно</Button>
         </div>
       )}
 
@@ -75,29 +100,22 @@ export function AssistantMessage({ msg }: { msg: AssistantMsg }) {
         </div>
       )}
 
-      {msg.status === 'done' && msg.citations.length > 0 && (
-        <div className="mt-4 font-sans">
-          <ul className="flex flex-wrap gap-1.5" aria-label="Извори од вашиот картон">
-            {msg.citations.map(c => (
-              <li key={c.docId}><SourceStamp docId={c.docId} typeLabel={c.typeLabel} date={c.date} onOpen={open} /></li>
-            ))}
-          </ul>
-        </div>
+      {drugFocused && msg.status === 'done' && msg.text && (
+        <details className="du-collapse du-collapse-arrow rounded-[var(--radius-control)]">
+          <summary className="du-collapse-title min-h-11 py-2.5 pl-3 pr-9 font-sans text-sm font-medium text-stamp hover:bg-stamp-wash/50 focus-visible:outline-offset-[-3px]">
+            Дополнително објаснување
+          </summary>
+          <div className="du-collapse-content px-3 pt-1">
+            {prose}
+            {sources}
+            {playback}
+          </div>
+        </details>
       )}
 
+      {!drugFocused && sources}
       {msg.status === 'done' && layout === 'mobile' && <UsedFactsStrip factIds={msg.usedFactIds} />}
-
-      {msg.status === 'done' && msg.text && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 font-sans">
-          <ReadAloud text={msg.text} />
-          {demo && (answer || msg.meta) && (
-            <span className="ml-auto rounded-[var(--radius-stamp)] border border-rule px-1.5 py-0.5 text-xs text-ink-soft">
-              {providerLabel((answer ?? msg.meta)!.provider, (answer ?? msg.meta)!.model)}{answer?.fallback && answer.provider !== 'scripted' ? ', резервен' : ''}
-              {answer && answer.provider !== 'rules' ? <span className="tabular">, {fmt1(answer.latencyMs / 1000)} s</span> : null}
-            </span>
-          )}
-        </div>
-      )}
+      {!drugFocused && playback}
     </article>
   )
 }

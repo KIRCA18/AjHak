@@ -45,6 +45,10 @@ full-bleed `alarm` with white text.
 
 ## Layout
 Desktop patient view (≥1100 px), three columns: conversation history, the conversation, and a compact side panel.
+The patient shell follows a clinical-journal direction: a continuous `ink` brand and conversation rail anchors the left,
+while the main area stays `paper` and the graphs sit on `sheet` surfaces. The welcome screen uses a large Literata
+greeting with the patient's first name in italic `stamp`, followed by numbered question rows. Navigation has a simple
+stamp-colored underline. Health widgets share a compact instrument icon, title, device link and graph frame.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ ✣ Везилка Здравје   Разговор Картон …            Гордана Петровска ● │
@@ -52,16 +56,22 @@ Desktop patient view (≥1100 px), three columns: conversation history, the conv
 │ + Нов разговор│  answers on white sheets (Literata) │ ⌄ Глукоза       │
 │ Можам ли да … │  [Д4 Отпусна листа, 15.06.2019]     │  ● 7,2 → Во опсег│
 │ Објасни ми …  │  drug-check card inline             │  small 6h chart │
-│               │                                     │ ⌄ Дијагнози   5 │
-│               │                                     │ › Документи  9 │
+│               │                                     │   Пулс + график │
+│               │                                     │ Крвен притисок  │
 │               │  ─ input ──────────── 🎤 ─ Прати ─  │                 │
 └──────────────┴─────────────────────────────────────┴─────────────────┘
 ```
 - History is kept in the browser (localStorage) with each conversation's server `conversationId`; a demo reset clears it.
-- The side panel is folding sections with a count, one-line rows, and no cards. A section holding a fact the latest
-  answer used opens by itself, so the stitch is always visible. Only glucose starts open; the record sections and
-  documents start folded. Open/closed state is remembered.
-- Tablet (768–1099 px): two columns, the conversation and the side panel; history is the panel's first section, closed.
+- The side panel contains compact health graphs from external devices: glucose, pulse (heart rate) and blood pressure.
+  Pulse and blood pressure accept device-sourced readings only, never journal measurements. While hardware integration
+  is pending, two browser-local simulated devices start with synthetic history and update every 5 seconds. Widgets have
+  no simulation badge; source metadata remains on readings and Devices identifies the data as synthetic. Devices has
+  independent pause/resume and reset controls for each feed. Sidebar widgets render from the ordered `HEALTH_WIDGETS`
+  array in `HealthWidgets.tsx`; add or reorder entries there to change the sidebar.
+  Keep up to 60 readings in memory and show the latest 14 in each graph; do not write simulation to the journal or backend.
+  External readings can replace the simulator input. Empty device feeds show a waiting state. Full records live in the record page.
+  Facts used by the latest answer appear in a closed disclosure with a visible thread stitch and source links on demand.
+- Tablet (768–1099 px): two columns, the conversation and the widgets; history is a closed disclosure above the widgets.
 - Phone: unchanged (glucose strip above the chat, bottom tab bar).
 Therapy and the journal live in their own tabs, not beside the chat.
 - **Mobile (<768px):** bottom tab bar Разговор, Картон, Терапија, Дневник, Уреди. The memory rail becomes the "Картон" tab, and a
@@ -77,16 +87,20 @@ Therapy and the journal live in their own tabs, not beside the chat.
   - Shadows are almost absent: 1px `rule` borders plus a single soft elevation for the takeover and drawer.
 
 ## Components (signature details)
+- daisyUI 5 supplies component behavior and styling with the `du-` prefix. Its custom `vezilka` theme maps every semantic
+  color and radius to the existing tokens in `frontend/src/index.css`; do not add a second palette or automatic dark theme.
+  Shared buttons and tabs, patient navigation and composer, and health cards use these components. Keep chart data,
+  clinical rules, source stamps, the widget configuration array and Macedonian copy independent of the component library.
 - **Citation stamp** `[D4]`: inline inside the answer as a small violet outlined mark "Д4". On hover or tap a popover shows the type label, title, date
   and snippet, and a click opens the document sheet. Below each answer is a row of full stamps:
   `Отпусна листа, 15.06.2019`, with the doc id in the corner.
 - **Memory rail fact:** only the label shows. A tap opens the detail line and source stamp. When a fact is used by the current answer
   it opens by itself, its left edge shows a dashed `thread` stitch and a small "користено во одговорот" note. A brief stitch-draw animation (the one
   orchestrated motion) runs over 600ms and respects `prefers-reduced-motion`.
-- **Drug check card:** the status headline in plain words ("Не земајте Бруфен без да прашате лекар"), then the path:
-  `Бруфен → ибупрофен → НСАИЛ ✕ Срцева слабост (Д2)`. It's drawn as a small left-to-right node path (SVG). Then the alternatives,
-  then "Прашајте го вашиот фармацевт или матичен лекар". A "Детали" link opens the per-finding explanations, leaflet quotes and
-  the full graph (react-force-graph-2d).
+- **Drug check card:** show the status-tinted verdict and necessary consultation guidance by default. One native "Зошто?"
+  disclosure opens the record facts, explanations, leaflet quotes, possible alternatives to discuss with a pharmacist,
+  and full graph (react-force-graph-2d). Record facts have 44px source-stamp buttons that open the document; full type and
+  date are available in the accessible name and tooltip. Avoid repeated guidance and nested summary panels.
 - **Emergency takeover:** full-screen `alarm`. The headline is the rule title. There are two huge buttons, `194 Брза помош` and
   `112` (as `tel:` links), and numbered guidance (a real sequence). A confirmation reads "Вашиот матичен лекар д-р … е известен во 10:42". One pulse
   on the 194 button and nothing else moves. Dismiss with "Добро сум, затвори".

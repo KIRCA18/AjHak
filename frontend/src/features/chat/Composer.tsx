@@ -79,7 +79,7 @@ export function Composer() {
 
   return (
     <form onSubmit={submit}>
-      <div className="flex items-end gap-2 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-2 focus-within:border-stamp focus-within:ring-2 focus-within:ring-stamp/25">
+      <div className="du-card flex flex-row items-end gap-2 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-2.5 focus-within:border-stamp focus-within:ring-2 focus-within:ring-stamp/20 max-[360px]:flex-wrap">
         <label htmlFor="chat-input" className="sr-only">Вашето прашање</label>
         <textarea
           id="chat-input"
@@ -88,8 +88,8 @@ export function Composer() {
           value={text}
           onChange={e => setText(e.target.value)}
           onKeyDown={onKey}
-          placeholder={layout === 'mobile' ? 'Вашето прашање' : 'Прашајте за вашите наоди, терапија или исхрана'}
-          className="vz-bare max-h-42 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug text-ink placeholder:text-ink-soft/80 focus:outline-none"
+          placeholder={layout === 'mobile' ? 'Вашето прашање' : 'Напишете го вашето прашање…'}
+          className="du-textarea du-textarea-ghost vz-bare max-h-42 min-h-11 min-w-0 flex-1 resize-none rounded-[var(--radius-control)] border-0 bg-transparent px-2 py-2.5 text-base leading-snug text-ink shadow-none placeholder:text-ink-soft/80 focus:outline-none max-[360px]:basis-full"
         />
         {canRecord && (
           <button
@@ -98,12 +98,15 @@ export function Composer() {
             disabled={transcribing}
             aria-pressed={rec.recording}
             aria-label={rec.recording ? 'Заврши со снимање' : 'Зборувајте наместо да пишувате'}
-            className={`flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] ${rec.recording ? 'bg-stamp text-white' : 'text-ink-soft hover:bg-stamp-wash hover:text-stamp'}`}
+            className={`du-btn du-btn-ghost du-btn-square size-11 min-h-11 shrink-0 rounded-[var(--radius-control)] border-0 shadow-none max-[360px]:ml-auto ${rec.recording ? 'bg-stamp text-sheet' : 'text-ink-soft hover:bg-stamp-wash hover:text-stamp'}`}
           >
             {transcribing ? <Spinner /> : <MicIcon active={rec.recording} />}
           </button>
         )}
-        <Button type="submit" variant="primary" disabled={busy || !text.trim()}>Прати</Button>
+        <Button type="submit" variant="primary" disabled={busy || !text.trim()}>
+          <span>Прати</span>
+          <svg viewBox="0 0 20 20" className="hidden size-4 sm:block" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="m3 3 14 7-14 7 3-7zM6 10h11" /></svg>
+        </Button>
       </div>
       <p className="min-h-5 px-2 pt-1 text-xs text-ink-soft" aria-live="polite">
         {transcribing ? 'Го препознавам говорот…' : status ?? ''}

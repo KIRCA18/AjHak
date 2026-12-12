@@ -71,7 +71,8 @@ public class JournalRepository {
             try {
                 JsonNode arr = json.readTree(raw);
                 if (arr.isArray()) for (JsonNode a : arr) {
-                    atts.add(new JournalEntry.Attachment(a.path("url").asString(), a.path("kind").asString("image")));
+                    atts.add(new JournalEntry.Attachment(a.path("url").asString(), a.path("kind").asString("image"),
+                            a.hasNonNull("text") ? a.get("text").asString() : null));
                 }
             } catch (Exception ignored) { }
         }

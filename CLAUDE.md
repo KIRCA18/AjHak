@@ -49,8 +49,8 @@ A personalized Macedonian health assistant for the АЈ Хак Vezilka hackathon
 ## Run locally
 ```bash
 docker compose up -d db                       # Postgres 16 + pgvector on :5432
-cd backend && ./mvnw spring-boot:run          # :8080 (works with no model keys → scripted fallbacks)
-cd frontend && npm run dev                    # :5173, proxies /api → :8080
+cd backend && PORT=8081 ./mvnw spring-boot:run   # :8081 (works with no model keys → scripted fallbacks)
+cd frontend && npm run dev                    # :5173, proxies /api → :8081 (vite.config.ts)
 ```
 Model env vars (all optional): `VEZILKA_LLM_URL`, `VEZILKA_API_KEY`, `VEZILKA_EMBED_URL`, `VEZILKA_STT_URL`, `VEZILKA_TTS_URL`,
 `VEZILKA_OCR_URL`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `AI_ROUTE_CHAT=claude`, `AI_FALLBACK_CHAIN=...`. See `backend/src/main/resources/application.yml`.

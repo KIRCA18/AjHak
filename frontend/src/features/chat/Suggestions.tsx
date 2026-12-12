@@ -23,12 +23,13 @@ export function Suggestions({ onPick }: { onPick: (prompt: string) => void }) {
   }, [])
   const list = (items ?? []).slice(0, 3)
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Предлози за прашања">
-      {list.map(s => (
+    <ul className="grid max-w-xl grid-cols-1 gap-2" aria-label="Предлози за прашања">
+      {list.map((s, i) => (
         <li key={s.id}>
           <button type="button" onClick={() => onPick(s.prompt)} title={s.prompt}
-            className="min-h-11 rounded-[var(--radius-control)] border border-rule bg-sheet px-3.5 py-2 text-left text-sm text-ink hover:border-stamp/60 hover:text-stamp">
-            {s.label}
+            className="du-btn du-btn-ghost h-auto min-h-16 w-full justify-start gap-4 whitespace-normal rounded-[var(--radius-control)] border-0 bg-transparent px-0 py-3 text-left text-sm font-normal text-ink shadow-none hover:bg-sheet hover:text-stamp sm:px-3">
+            <span className="w-8 shrink-0 font-serif text-xl italic tabular text-stamp/60" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span className="min-w-0 flex-1 text-left">{s.label}</span>
           </button>
         </li>
       ))}
