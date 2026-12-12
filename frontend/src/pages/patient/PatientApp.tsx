@@ -73,7 +73,7 @@ function Shell() {
   const layout = useLayout()
   useAskNavigation()
   return (
-    <div className="flex h-dvh flex-col bg-paper text-ink">
+    <div className="flex h-dvh min-w-0 flex-col bg-paper text-ink">
       <Header layout={layout} />
       {layout === 'mobile' && (
         <main className="relative min-h-0 flex-1 overflow-hidden"><Outlet /></main>
@@ -83,15 +83,15 @@ function Shell() {
           <aside aria-label="Разговори" className="vz-scroll min-h-0 overflow-y-auto bg-sheet px-3 py-3">
             <ConversationList />
           </aside>
-          <main className="relative min-h-0 overflow-hidden"><Outlet /></main>
+          <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
           <aside aria-label="Глукоза и вашиот картон" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
             <SidePanel />
           </aside>
         </div>
       )}
       {layout === 'tablet' && (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_280px]">
-          <main className="relative min-h-0 overflow-hidden"><Outlet /></main>
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(240px,280px)]">
+          <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
           <aside aria-label="Разговори, глукоза и вашиот картон" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
             <SidePanel withHistory />
           </aside>

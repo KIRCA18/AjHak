@@ -9,7 +9,7 @@ export function LabTable({ labs }: { labs: Lab[] }) {
   const series = groupLabs(labs)
   if (!series.length) return <p className="text-sm text-ink-soft">Нема лабораториски наоди во картонот.</p>
   return (
-    <div className="relative overflow-x-auto rounded-[var(--radius-sheet)] border border-rule bg-sheet py-1">
+    <div className="relative overflow-x-auto rounded-[var(--radius-sheet)] border border-rule bg-sheet py-1" role="region" aria-label="Лабораториски наоди" tabIndex={0}>
       <table className="w-full text-sm">
         <caption className="sr-only">Лабораториски наоди</caption>
         <thead>

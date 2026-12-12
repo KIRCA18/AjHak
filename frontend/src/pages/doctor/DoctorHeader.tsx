@@ -18,13 +18,13 @@ export function DoctorHeader({ doctorName, practice, connected, sound, onSound, 
   sound: boolean; onSound: (v: boolean) => void; projector: boolean; onProjector: (v: boolean) => void
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-sheet px-5 py-2.5">
+    <header className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 bg-sheet px-4 py-2.5 sm:px-5">
       <div className="flex items-center gap-2">
         <Mark />
-        <span className="text-base font-semibold whitespace-nowrap">Везилка Здравје · Лекар</span>
+        <span className="text-base font-semibold">Везилка Здравје · Лекар</span>
       </div>
       <div className="min-w-0 truncate text-sm font-medium" title={practice || undefined}>{doctorName || 'Матичен лекар'}</div>
-      <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 xl:ml-auto xl:w-auto">
         <span className="inline-flex items-center px-1" role="status" title={connected ? 'Во живо' : 'Нема врска во живо'}>
           <span className={`h-2 w-2 rounded-full ${connected ? 'bg-ok' : 'bg-caution'}`} aria-hidden="true" />
           <span className="sr-only">{connected ? 'Во живо' : 'Нема врска во живо'}</span>

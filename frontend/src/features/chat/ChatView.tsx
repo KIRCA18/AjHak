@@ -55,7 +55,7 @@ export function ChatView() {
           })}
         </div>
       </div>
-      <div className="bg-paper px-3 pt-2 md:px-6">
+      <div className="shrink-0 bg-paper px-3 pt-2 md:px-6">
         <div className="mx-auto max-w-3xl"><Composer /></div>
       </div>
     </div>

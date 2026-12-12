@@ -5,11 +5,11 @@ export function Panel({ title, actions, children, className = '', id, meta }: {
   title: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; id?: string; meta?: ReactNode
 }) {
   return (
-    <section aria-labelledby={id} className={`rounded-[var(--radius-sheet)] border border-rule bg-sheet ${className}`}>
+    <section aria-labelledby={id} className={`min-w-0 rounded-[var(--radius-sheet)] border border-rule bg-sheet ${className}`}>
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 pt-4 pb-2">
         <h2 id={id} className="text-base font-semibold">{title}</h2>
         {meta && <div className="text-xs text-ink-soft">{meta}</div>}
-        {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+        {actions && <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>
       {children}
     </section>
@@ -27,7 +27,7 @@ export function Btn({ tone = 'quiet', className = '', ...rest }: ButtonHTMLAttri
     <button
       type="button"
       {...rest}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${tones[tone]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${tones[tone]} ${className}`}
     />
   )
 }
@@ -50,7 +50,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="inline-flex items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-sm text-ink-soft hover:text-ink"
+      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-sm text-ink-soft hover:text-ink"
     >
       <span className={`relative h-4 w-7 rounded-full border transition-colors ${checked ? 'border-stamp bg-stamp' : 'border-rule bg-paper'}`}>
         <span className={`absolute top-[1px] h-3 w-3 rounded-full transition-transform ${checked ? 'translate-x-[13px] bg-sheet' : 'translate-x-[1px] bg-ink-soft'}`} />

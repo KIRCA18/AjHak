@@ -36,10 +36,10 @@ export function measurementParts(m: Measurements | null | undefined): string[] {
 /** Segmented control for the entry kind (radio group semantics). */
 export function KindPicker({ value, onChange, compact = false }: { value: JournalKind; onChange: (k: JournalKind) => void; compact?: boolean }) {
   return (
-    <div role="radiogroup" aria-label="Вид на запис" className="grid grid-cols-4 gap-0.5 rounded-[var(--radius-control)] bg-paper p-0.5 ring-1 ring-rule">
+    <div role="radiogroup" aria-label="Вид на запис" className={`grid ${compact ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'} gap-0.5 rounded-[var(--radius-control)] bg-paper p-0.5 ring-1 ring-rule`}>
       {KINDS.map(k => (
         <button key={k.kind} type="button" role="radio" aria-checked={value === k.kind} onClick={() => onChange(k.kind)}
-          className={`flex items-center justify-center gap-1.5 rounded-[6px] ${compact ? 'h-9 text-xs' : 'h-10 text-sm'} ${value === k.kind ? 'bg-sheet font-medium text-stamp shadow-[0_0_0_1px_var(--color-rule)]' : 'text-ink-soft hover:text-ink'}`}>
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[var(--radius-control)] ${compact ? 'text-xs' : 'text-sm'} ${value === k.kind ? 'bg-sheet font-medium text-stamp shadow-[0_0_0_1px_var(--color-rule)]' : 'text-ink-soft hover:text-ink'}`}>
           {!compact && <KindIcon kind={k.kind} className="size-4 max-sm:hidden" />}
           {k.label}
         </button>

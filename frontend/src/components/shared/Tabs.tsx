@@ -17,7 +17,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, classNam
     refs.current[next]?.focus()
   }
   return (
-    <div role="tablist" aria-label={label} className={`flex gap-1 ${className}`}>
+    <div role="tablist" aria-label={label} className={`flex min-w-0 flex-wrap gap-1 ${className}`}>
       {items.map((t, i) => {
         const selected = t.key === value
         return (
@@ -31,7 +31,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, classNam
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.key)}
             onKeyDown={e => onKey(e, i)}
-            className={`rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`min-h-11 rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium transition-colors ${
               selected ? 'bg-stamp-wash text-stamp' : 'text-ink-soft hover:bg-sheet hover:text-ink'
             }`}
           >
