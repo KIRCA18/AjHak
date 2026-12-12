@@ -48,7 +48,7 @@ A personalized Macedonian health assistant for the АЈ Хак Vezilka hackathon
 
 ## Run locally
 ```bash
-docker compose up -d db                       # Postgres 16 + pgvector on :5432
+docker compose -f docker-compose.dev.yml up -d db   # Postgres 16 + pgvector on :5432
 cd backend && PORT=8081 ./mvnw spring-boot:run   # :8081 (works with no model keys → scripted fallbacks)
 cd frontend && npm run dev                    # :5173, proxies /api → :8081 (vite.config.ts)
 ```

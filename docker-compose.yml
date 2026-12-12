@@ -1,18 +1,65 @@
-# Local dev database (Postgres 16 + pgvector). Prod uses Supabase.
+# RepoRun deployment (stack team1 · workspace ajhak). Exposed through stack.yml; local dev uses docker-compose.dev.yml.
+# RepoRun rules: every service declares cpus + mem_limit (team quota 2 CPU / 2 GB), no ports/env_file/restart/networks,
+# persistent data only under ./.stack-data/. Secrets are RepoRun environment values, referenced here as ${KEY}.
+# Model settings repeat application.yml's defaults: an env var set to "" would override Spring's own default.
 services:
   db:
     image: pgvector/pgvector:pg16
+    cpus: 0.5
+    mem_limit: 384m
     environment:
       POSTGRES_DB: zdravje
       POSTGRES_USER: zdravje
-      POSTGRES_PASSWORD: zdravje
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-zdravje}
+      PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
-      - zdravje-db:/var/lib/postgresql/data
+      - ./.stack-data/db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U zdravje"]
-      interval: 3s
-      retries: 20
-volumes:
-  zdravje-db:
+      test: ["CMD-SHELL", "pg_isready -U zdravje -d zdravje"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    cpus: 1.25
+    mem_limit: 1400m
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./.stack-data/uploads:/app/uploads
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/zdravje
+      DATABASE_USER: zdravje
+      DATABASE_PASSWORD: ${DB_PASSWORD:-zdravje}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin}
+      # Vezilka LiteLLM (team key): set VEZILKA_LLM_URL + VEZILKA_API_KEY in RepoRun → Environment values.
+      VEZILKA_LLM_URL: ${VEZILKA_LLM_URL:-}
+      VEZILKA_API_KEY: ${VEZILKA_API_KEY:-}
+      VEZILKA_QWEN_MODEL: ${VEZILKA_QWEN_MODEL:-Qwen/Qwen3.8-27B-FP8}
+      VEZILKA_EMBED_URL: ${VEZILKA_EMBED_URL:-}
+      VEZILKA_EMBED_MODEL: ${VEZILKA_EMBED_MODEL:-Qwen/Qwen3-Embedding-0.6B}
+      VEZILKA_STT_URL: ${VEZILKA_STT_URL:-}
+      VEZILKA_STT_MODEL: ${VEZILKA_STT_MODEL:-vezilka-ai/vezilka-whisper-large-v3-turbo-mk-lora}
+      VEZILKA_TTS_URL: ${VEZILKA_TTS_URL:-}
+      VEZILKA_TTS_MODEL: ${VEZILKA_TTS_MODEL:-k2-fsa/OmniVoice}
+      VEZILKA_TTS_VOICE: ${VEZILKA_TTS_VOICE:-}
+      VEZILKA_TTS_INSTRUCTIONS: ${VEZILKA_TTS_INSTRUCTIONS:-female}
+      VEZILKA_OCR_URL: ${VEZILKA_OCR_URL:-}
+      VEZILKA_OCR_MODEL: ${VEZILKA_OCR_MODEL:-dots-studio/dots.mocr}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
+      AI_ROUTE_CHAT: ${AI_ROUTE_CHAT:-qwen}
+      AI_FALLBACK_CHAIN: ${AI_FALLBACK_CHAIN:-qwen,gemma,claude,openai-compat,scripted}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-25}
+
+  web:
+    build: ./frontend
+    cpus: 0.25
+    mem_limit: 128m
+    depends_on:
+      api:
+        condition: service_started

@@ -32,7 +32,7 @@ Switch with env vars (`AI_ROUTE_CHAT=claude`, `AI_FALLBACK_CHAIN=claude,qwen,scr
 
 ## Run locally
 ```bash
-docker compose up -d db                 # Postgres 16 + pgvector
+docker compose -f docker-compose.dev.yml up -d db   # Postgres 16 + pgvector
 cd backend && ./mvnw spring-boot:run    # http://localhost:8080 (works without any model keys)
 cd frontend && npm install && npm run dev   # http://localhost:5173
 ```
