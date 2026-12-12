@@ -96,6 +96,9 @@ function seedJournal() {
     { id: 'j3', ts: t(8, 10), kind: 'measurement', text: 'Утринско мерење', source: 'text', attachments: [], measurements: { ...M, systolic: 138, diastolic: 84, pulse: 66, weightKg: 77.8 } },
     { id: 'j2', ts: t(7, 40), kind: 'meal', text: 'Овесна каша со јаболко, чај без шеќер', source: 'voice', attachments: [], measurements: M },
     { id: 'j1', ts: t(20, 30, 1), kind: 'symptom', text: 'Малку отечени глуждови навечер', source: 'text', attachments: [], measurements: M },
+    // Earlier morning cuff readings, so the blood-pressure widget has a week of separate measurements.
+    ...[[132, 80], [129, 79], [135, 83], [127, 77], [131, 81], [134, 82]].map(([systolic, diastolic], i): JournalEntry => (
+      { id: `jbp${i}`, ts: t(7, 30 + i, i + 1), kind: 'measurement', text: 'Утринско мерење', source: 'text', attachments: [], measurements: { ...M, systolic, diastolic } })),
   ]
 }
 seedJournal()

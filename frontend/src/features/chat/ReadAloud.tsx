@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
-import { speakInBrowser, toSpeakable } from './speech'
+import { speakInBrowser, speechChunks, toSpeakable } from './speech'
 
-/** Reads an answer aloud: server TTS first, browser speechSynthesis when the server says so (503). */
+/**
+ * Reads an answer aloud with the server voice, sentence by sentence: the next piece is fetched while the current one
+ * plays, so a long answer starts in seconds. Browser speechSynthesis reads the rest when the server says so (503)
+ * or a piece fails twice.
+ */
 export function ReadAloud({ text }: { text: string }) {
   const [state, setState] = useState<'idle' | 'loading' | 'playing'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -14,28 +18,51 @@ export function ReadAloud({ text }: { text: string }) {
 
   const play = async () => {
     setError(null)
-    const speakable = toSpeakable(text)
-    if (!speakable) return
+    const chunks = speechChunks(toSpeakable(text))
+    if (!chunks.length) return
     setState('loading')
-    const browser = () => {
-      const s = speakInBrowser(speakable, () => { stopRef.current = null; setState('idle') })
-      if (s) { stopRef.current = s; setState('playing') }
-      else { setState('idle'); setError('Читањето на глас не е достапно на овој уред.') }
+    let stopped = false
+    let src: string | null = null
+    const audio = new Audio()
+    const release = () => { if (src) URL.revokeObjectURL(src); src = null }
+    const done = () => { release(); stopRef.current = null; setState('idle') }
+    stopRef.current = () => { stopped = true; audio.pause(); done() }
+
+    const browser = (from: number) => {
+      release()
+      const s = speakInBrowser(chunks.slice(from).join(' '), () => { stopRef.current = null; setState('idle') })
+      if (s) { stopRef.current = () => { stopped = true; s() }; setState('playing') }
+      else { stopRef.current = null; setState('idle'); setError('Читањето на глас не е достапно на овој уред.') }
     }
-    try {
-      const blob = await api.tts(speakable)
-      if (!blob) { browser(); return }
-      const src = URL.createObjectURL(blob)
-      const audio = new Audio(src)
-      const done = () => { URL.revokeObjectURL(src); stopRef.current = null; setState('idle') }
-      audio.onended = done
-      audio.onerror = done
-      stopRef.current = () => { audio.pause(); done() }
-      await audio.play()
+    // null = use the browser: at once for the first piece (503 means no server voice), after one retry for later ones.
+    const fetchPiece = (i: number): Promise<Blob | null> =>
+      api.tts(chunks[i]).catch(() => (i > 0 ? api.tts(chunks[i]).catch(() => null) : null))
+
+    let next = fetchPiece(0)
+    for (let i = 0; i < chunks.length; i++) {
+      const blob = await next
+      if (stopped) return
+      if (!blob) { browser(i); return }
+      next = i + 1 < chunks.length ? fetchPiece(i + 1) : Promise.resolve(null)
+      release()
+      src = URL.createObjectURL(blob)
+      audio.src = src
+      const ended = new Promise<boolean>(resolve => {
+        audio.onended = () => resolve(true)
+        audio.onerror = () => resolve(false)
+      })
+      try {
+        await audio.play()
+      } catch {
+        if (!stopped) browser(i)
+        return
+      }
       setState('playing')
-    } catch {
-      browser()
+      const ok = await ended
+      if (stopped) return
+      if (!ok) { browser(i); return }
     }
+    done()
   }
 
   return (

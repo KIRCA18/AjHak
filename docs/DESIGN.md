@@ -62,14 +62,17 @@ stamp-colored underline. Health widgets share a compact instrument icon, title, 
 └──────────────┴─────────────────────────────────────┴─────────────────┘
 ```
 - History is kept in the browser (localStorage) with each conversation's server `conversationId`; a demo reset clears it.
-- The side panel contains compact health graphs from external devices: glucose, pulse (heart rate) and blood pressure.
-  Pulse and blood pressure accept device-sourced readings only, never journal measurements. While hardware integration
-  is pending, two browser-local simulated devices start with synthetic history and update every 5 seconds. Widgets have
-  no simulation badge; source metadata remains on readings and Devices identifies the data as synthetic. Devices has
-  independent pause/resume and reset controls for each feed. Sidebar widgets render from the ordered `HEALTH_WIDGETS`
-  array in `HealthWidgets.tsx`; add or reorder entries there to change the sidebar.
-  Keep up to 60 readings in memory and show the latest 14 in each graph; do not write simulation to the journal or backend.
-  External readings can replace the simulator input. Empty device feeds show a waiting state. Full records live in the record page.
+- The side panel contains compact health graphs: glucose (CGM), pulse (heart rate) and blood pressure.
+  Pulse comes from a wearable and accepts device-sourced readings only, never journal measurements. While hardware
+  integration is pending, a browser-local simulated pulse device starts with synthetic history and updates every 5 seconds;
+  Devices has pause/resume and reset controls for it. Keep up to 60 readings in memory and show the latest 14; do not
+  write simulation to the journal or backend. External readings can replace the simulator input.
+  Blood pressure is **never a continuous feed**: no wearable measures it continuously. It is measured with a cuff on demand,
+  and its graph shows the patient's journal measurements (typed, spoken or read from a photo of the cuff screen), latest 14,
+  one dot per measurement. The cuff card in Devices shows the last measurement and links to the journal (`/dnevnik#merenje`
+  opens the form with the measurement kind selected). Widgets have no source badge; source metadata remains on readings.
+  Sidebar widgets render from the ordered `HEALTH_WIDGETS` array in `HealthWidgets.tsx`; add or reorder entries there.
+  Empty feeds show a waiting state. Full records live in the record page.
   Facts used by the latest answer appear in a closed disclosure with a visible thread stitch and source links on demand.
 - Tablet (768–1099 px): two columns, the conversation and the widgets; history is a closed disclosure above the widgets.
 - Phone: unchanged (glucose strip above the chat, bottom tab bar).

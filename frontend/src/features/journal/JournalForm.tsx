@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { api, ApiError } from '../../api/client'
 import type { JournalKind, Measurements } from '../../api/types'
 import { Button } from '../../components/shared/Button'
@@ -40,7 +41,9 @@ const errText = (e: unknown, what: string) =>
 /** Full journal form: kind, text, optional measurements, photo and voice entry. */
 export function JournalForm() {
   const { add, addVoice, addPhoto } = useJournal()
-  const [kind, setKind] = useState<JournalKind>('meal')
+  // "Внесете мерење" on the blood-pressure cuff card links here with #merenje.
+  const { hash } = useLocation()
+  const [kind, setKind] = useState<JournalKind>(hash === '#merenje' ? 'measurement' : 'meal')
   const [text, setText] = useState('')
   const [f, setF] = useState<Fields>(EMPTY)
   const [showMeas, setShowMeas] = useState(false)
