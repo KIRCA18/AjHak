@@ -42,7 +42,7 @@ export function EvalPanel() {
             </thead>
             <tbody>
               {[...report.summary].sort((a, b) => b.passed / b.total - a.passed / a.total).map(s => (
-                <tr key={s.provider} className="border-t border-rule">
+                <tr key={s.provider}>
                   <th scope="row" className="py-1.5 text-left font-semibold">{s.provider}</th>
                   <td className="tabular py-1.5 text-right">
                     <span className={s.passed === s.total ? 'font-semibold text-ok' : ''}>{s.passed}/{s.total}</span>
@@ -56,7 +56,7 @@ export function EvalPanel() {
           {report.summary.map(s => (
             <details key={s.provider} className="rounded-[var(--radius-control)] border border-rule bg-sheet">
               <summary className="cursor-pointer px-3 py-1.5 text-sm font-medium">Одговори од {s.provider}</summary>
-              <ul className="divide-y divide-rule border-t border-rule">
+              <ul className="space-y-3">
                 {report.results.filter(r => r.provider === s.provider).map(r => (
                   <li key={r.promptId} className="px-3 py-2 text-xs">
                     <div className="flex items-baseline gap-2">

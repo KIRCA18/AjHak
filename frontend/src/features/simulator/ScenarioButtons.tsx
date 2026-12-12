@@ -31,16 +31,16 @@ export function ScenarioButtons({ notify }: { notify: Notify }) {
           type="button"
           disabled={busy !== null}
           onClick={() => run(a.key, a.run, a.done)}
+          title={a.hint}
           className={`grid rounded-[var(--radius-control)] border bg-sheet px-3 py-2 text-left transition-colors disabled:opacity-60 ${
             a.tone === 'alarm' ? 'border-alarm/40 hover:bg-alarm-wash' : 'border-rule hover:border-stamp/40 hover:bg-stamp-wash'
           }`}
         >
           <span className={`font-medium ${a.tone === 'alarm' ? 'text-alarm' : ''}`}>{busy === a.key ? 'Се праќа…' : a.label}</span>
-          <span className="text-xs text-ink-soft">{a.hint}</span>
         </button>
       ))}
 
-      <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-rule pt-3">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {confirmReset ? (
           <>
             <span className="text-sm">Ќе се избришат новите записи, алармите и скенираните документи.</span>

@@ -19,14 +19,7 @@ export function GlucosePanel({ chartHeight = 150 }: { chartHeight?: number }) {
 
   return (
     <section aria-labelledby="glu-h" className="rounded-[var(--radius-sheet)] border border-rule bg-sheet p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <h2 id="glu-h" className="text-sm font-semibold text-ink">Глукоза сега</h2>
-        {latest && (
-          <span className="text-xs text-ink-soft">
-            {lastReceivedAt ? `Сензор, ${fmtAgo(lastReceivedAt, now)}` : `Сензор, ${fmtTime(latest.ts)}`}
-          </span>
-        )}
-      </div>
+      <h2 id="glu-h" className="text-sm font-semibold text-ink">Глукоза сега</h2>
 
       {loading && !latest && (
         <div className="mt-3 space-y-3"><Skeleton className="h-12 w-40" /><Skeleton className="h-[150px] w-full" /></div>
@@ -39,7 +32,8 @@ export function GlucosePanel({ chartHeight = 150 }: { chartHeight?: number }) {
         const st = statusOf(latest.mmol)
         return (
           <>
-            <div className="mt-1 flex items-center gap-3" aria-live="polite">
+            <div className="mt-1 flex items-center gap-3" aria-live="polite"
+              title={lastReceivedAt ? `Сензор, ${fmtAgo(lastReceivedAt, now)}` : `Сензор, ${fmtTime(latest.ts)}`}>
               <p className="flex items-baseline gap-1.5">
                 <span className={`text-3xl font-semibold leading-none tabular ${STATUS_TEXT[st]}`}>{fmt1(latest.mmol)}</span>
                 <span className="text-sm text-ink-soft">mmol/L</span>
@@ -51,14 +45,37 @@ export function GlucosePanel({ chartHeight = 150 }: { chartHeight?: number }) {
               <span className="font-medium">{STATUS_WORD[st]}</span>
               <span className="text-ink-soft">{TREND_WORD[latest.trend]}</span>
             </p>
-            <div className="mt-3" aria-label="График на глукозата во последните 6 часа" role="img">
+            <div className="mt-3" aria-label="График на глукозата во последните 6 часа, целен опсег 3,9 до 10 mmol/L" role="img">
               <GlucoseChart readings={readings} height={chartHeight} />
             </div>
-            <p className="mt-1 text-xs text-ink-soft">Последни 6 часа. Целен опсег 3,9–10,0 mmol/L.</p>
           </>
         )
       })()}
     </section>
+  )
+}
+
+/** Side-panel glucose: one line with value, trend and status, and a small 6 h chart. */
+export function GlucoseCompact() {
+  const { readings, latest, loading, error, lastReceivedAt } = useGlucose()
+  const now = useNow()
+  if (loading && !latest) return <Skeleton className="mx-2 h-16" />
+  if (!latest) return <p className="px-2 text-sm text-ink-soft">{error ?? 'Сè уште нема мерење од сензорот.'}</p>
+  const st = statusOf(latest.mmol)
+  return (
+    <div className="px-2">
+      <p className="flex items-center gap-2 text-sm" aria-live="polite"
+        title={lastReceivedAt ? `Сензор, ${fmtAgo(lastReceivedAt, now)}` : `Сензор, ${fmtTime(latest.ts)}`}>
+        <span className={`size-2.5 shrink-0 rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
+        <span className={`text-lg font-semibold leading-none tabular ${STATUS_TEXT[st]}`}>{fmt1(latest.mmol)}</span>
+        <span className="text-xs text-ink-soft">mmol/L</span>
+        <TrendArrow trend={latest.trend} className={`size-4 ${STATUS_TEXT[st]}`} />
+        <span className="ml-auto text-ink" title={TREND_WORD[latest.trend]}>{STATUS_WORD[st]}</span>
+      </p>
+      <div className="mt-1.5" aria-label="График на глукозата во последните 6 часа, целен опсег 3,9 до 10 mmol/L" role="img">
+        <GlucoseChart readings={readings} height={84} />
+      </div>
+    </div>
   )
 }
 
@@ -69,7 +86,7 @@ export function GlucoseStrip() {
   if (!latest) return null
   const st = statusOf(latest.mmol)
   return (
-    <div className="border-b border-rule bg-sheet px-4">
+    <div className="bg-sheet px-4">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="flex h-11 w-full items-center gap-2 text-left text-sm">
         <span className={`size-2.5 rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />

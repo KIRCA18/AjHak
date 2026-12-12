@@ -44,23 +44,34 @@ full-bleed `alarm` with white text.
 - No ALL-CAPS labels, no mono labels, no "→" on buttons. Sentence case everywhere.
 
 ## Layout
-Desktop patient view (≥1100px), three columns:
+Desktop patient view (≥1100 px), three columns: conversation history, the conversation, and a compact side panel.
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ ✣ Везилка Здравје        Горан Петровски, 64           [Симулатор]       │
-├───────────────────┬───────────────────────────────────┬──────────────────┤
-│ Што знам за вас   │  Разговор                          │ Глукоза сега     │
-│  (memory rail)    │  answers on white sheets (Literata) │  9.4 mmol/L ↗    │
-│  Дијагнози        │  [Д4 Отпусна листа 15.06.2019]       │  24h line chart  │
-│  Операции         │  drug-check card inline            │ Терапија денес   │
-│  Алергии          │                                    │ Брз запис во     │
-│  Терапија         │  ─ input ─────────── 🎤 ─ Прати ─   │ дневник          │
-│  Ограничувања     │                                    │                  │
-└───────────────────┴───────────────────────────────────┴──────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│ ✣ Везилка Здравје   Разговор Картон …               Горан Петровски ● │
+├──────────────┬─────────────────────────────────────┬─────────────────┤
+│ + Нов разговор│  answers on white sheets (Literata) │ ⌄ Глукоза       │
+│ Можам ли да … │  [Д4 Отпусна листа, 15.06.2019]     │  ● 7,2 → Во опсег│
+│ Објасни ми …  │  drug-check card inline             │  small 6h chart │
+│               │                                     │ ⌄ Дијагнози   5 │
+│               │                                     │ › Документи  9 │
+│               │  ─ input ──────────── 🎤 ─ Прати ─  │                 │
+└──────────────┴─────────────────────────────────────┴─────────────────┘
 ```
+- History is kept in the browser (localStorage) with each conversation's server `conversationId`; a demo reset clears it.
+- The side panel is folding sections with a count, one-line rows, and no cards. A section holding a fact the latest
+  answer used opens by itself, so the stitch is always visible. Only glucose starts open; the record sections and
+  documents start folded. Open/closed state is remembered.
+- Tablet (768–1099 px): two columns, the conversation and the side panel; history is the panel's first section, closed.
+- Phone: unchanged (glucose strip above the chat, bottom tab bar).
+Therapy and the journal live in their own tabs, not beside the chat.
 - **Mobile (<768px):** bottom tab bar Разговор, Картон, Терапија, Дневник, Уреди. The memory rail becomes the "Картон" tab, and a
   compact "Користено: апендектомија 2019" strip shows under each answer.
 - **Left alignment throughout.** The only centered content is the emergency takeover.
+- **Quiet by default (all users: patient, doctor, presenter).** Show the one thing the screen is for; the rest is one tap away.
+  - No eyebrows (small labels above a title), no intro or caption lines under headings, no hairline dividers inside
+    cards or between list rows. Use spacing instead. Secondary facts such as sensor time, provider or institution go in a `title` tooltip.
+  - Long lists show the first few items with a "Прикажи повеќе" link. Detail (fact detail and stamp, drug-check explanations,
+    leaflet quotes, graph) opens on demand.
 - **Hierarchy comes from surfaces:** paper background, white sheets for reading, and stamp-wash for marks. Not identical rounded cards.
   - Radius: 14px for sheets, 8px for controls, 4px for stamps (stamps look printed).
   - Shadows are almost absent: 1px `rule` borders plus a single soft elevation for the takeover and drawer.
@@ -69,12 +80,13 @@ Desktop patient view (≥1100px), three columns:
 - **Citation stamp** `[D4]`: inline inside the answer as a small violet outlined mark "Д4". On hover or tap a popover shows the type label, title, date
   and snippet, and a click opens the document sheet. Below each answer is a row of full stamps:
   `Отпусна листа, 15.06.2019`, with the doc id in the corner.
-- **Memory rail fact:** a label plus a detail line and a source stamp. When a fact is used by the current answer, its left edge
-  shows a dashed `thread` stitch and a small "користено во одговорот" note. A brief stitch-draw animation (the one
+- **Memory rail fact:** only the label shows. A tap opens the detail line and source stamp. When a fact is used by the current answer
+  it opens by itself, its left edge shows a dashed `thread` stitch and a small "користено во одговорот" note. A brief stitch-draw animation (the one
   orchestrated motion) runs over 600ms and respects `prefers-reduced-motion`.
 - **Drug check card:** the status headline in plain words ("Не земајте Бруфен без да прашате лекар"), then the path:
-  `Бруфен → ибупрофен → НСАИЛ ✕ Срцева слабост (Д2)`. It's drawn as a small left-to-right node path (SVG). An expandable full
-  graph uses react-force-graph-2d. Then the alternatives, then "Прашајте го вашиот фармацевт или матичен лекар".
+  `Бруфен → ибупрофен → НСАИЛ ✕ Срцева слабост (Д2)`. It's drawn as a small left-to-right node path (SVG). Then the alternatives,
+  then "Прашајте го вашиот фармацевт или матичен лекар". A "Детали" link opens the per-finding explanations, leaflet quotes and
+  the full graph (react-force-graph-2d).
 - **Emergency takeover:** full-screen `alarm`. The headline is the rule title. There are two huge buttons, `194 Брза помош` and
   `112` (as `tel:` links), and numbered guidance (a real sequence). A confirmation reads "Вашиот матичен лекар д-р … е известен во 10:42". One pulse
   on the 194 button and nothing else moves. Dismiss with "Добро сум, затвори".

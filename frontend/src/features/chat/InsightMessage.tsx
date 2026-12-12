@@ -17,12 +17,11 @@ export function InsightMessage({ insight }: { insight: Insight }) {
     <article aria-label="Забелешка од Везилка" className="rounded-[var(--radius-sheet)] border border-rule bg-sheet px-4 py-4 sm:px-6 sm:py-5">
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-sm">
         <span className="font-semibold text-ink">Везилка забележа…</span>
-        <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-stamp)] bg-paper px-2 py-0.5 text-ink">
+        <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-stamp)] bg-paper px-2 py-0.5 text-ink" title={fmtTime(insight.createdAt)}>
           <span className={`size-2 rounded-full ${STATUS_DOT[st]}`} aria-hidden="true" />
           <span className="font-semibold tabular">{fmt1(insight.reading.mmol)}</span> mmol/L
           <TrendArrow trend={insight.reading.trend} className="size-4" />
         </span>
-        <span className="text-xs text-ink-soft tabular">{fmtTime(insight.createdAt)}</span>
       </div>
       <AnswerMarkdown text={insight.text} onOpenDoc={open} className="text-ink" />
       {layout === 'mobile' && <UsedFactsStrip factIds={insight.usedFactIds ?? []} />}

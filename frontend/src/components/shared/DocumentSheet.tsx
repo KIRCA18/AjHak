@@ -23,7 +23,7 @@ export function DocumentSheet({ docId, onClose }: { docId: string | null; onClos
 
   return (
     <Sheet open={docId !== null} onClose={onClose} labelledBy={titleId}>
-      <header className="flex items-start gap-3 border-b border-rule px-6 py-4">
+      <header className="flex items-start gap-3 px-6 py-4">
         <span className="mt-1 rounded-[var(--radius-stamp)] border border-stamp/60 bg-stamp-wash px-1.5 text-sm font-semibold text-stamp tabular">
           {docId ? docLabel(docId) : ''}
         </span>

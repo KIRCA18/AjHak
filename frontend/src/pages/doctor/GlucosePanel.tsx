@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from '../../api/client'
 import type { GlucoseReading } from '../../api/types'
 import { useLive } from '../../lib/useLive'
@@ -75,16 +75,13 @@ export function GlucosePanel() {
 
   return (
     <Panel
-      title="Глукоза, последни 7 дена"
+      title="Глукоза, 7 дена"
       id="glucose-title"
-      meta="Сензор (CGM), целен опсег 3,9–10 mmol/L"
       actions={last && (
         <p className="text-sm">
-          <span className="text-ink-soft">Сега </span>
           <span className={`tabular text-xl font-semibold ${last.mmol > HIGH || last.mmol < LOW ? 'text-caution' : ''}`}>{num1(last.mmol)}</span>
           <span className="text-ink-soft"> mmol/L </span>
-          <span title={trendLabel[last.trend]} aria-label={trendLabel[last.trend]}>{trendGlyph[last.trend]}</span>
-          <span className="tabular text-xs text-ink-soft"> {hhmm(last.ts)}</span>
+          <span title={`${trendLabel[last.trend]}, ${hhmm(last.ts)}`} aria-label={trendLabel[last.trend]}>{trendGlyph[last.trend]}</span>
         </p>
       )}
     >
@@ -97,13 +94,10 @@ export function GlucosePanel() {
           <div className="h-56 px-2" role="img" aria-label={`Глукоза за 7 дена: просек ${num1(s.avg)} mmol/L, ${s.inRange}% во целниот опсег`}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: -8 }}>
-                <CartesianGrid vertical={false} stroke="var(--color-rule)" strokeOpacity={0.6} />
                 <ReferenceArea y1={LOW} y2={HIGH} fill="var(--color-ok-wash)" fillOpacity={0.8} ifOverflow="hidden" />
-                <ReferenceLine y={HIGH} stroke="var(--color-ok)" strokeDasharray="3 3" strokeOpacity={0.5} />
-                <ReferenceLine y={LOW} stroke="var(--color-ok)" strokeDasharray="3 3" strokeOpacity={0.5} />
                 <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} ticks={midnights}
                   tickFormatter={t => ddmm(new Date(t).toISOString())} tick={{ fontSize: 12, fill: 'var(--color-ink-soft)' }}
-                  axisLine={{ stroke: 'var(--color-rule)' }} tickLine={false} />
+                  axisLine={false} tickLine={false} />
                 <YAxis domain={[2, yMax]} ticks={[LOW, HIGH, 15]} tickFormatter={v => num(v)} width={40}
                   tick={{ fontSize: 12, fill: 'var(--color-ink-soft)' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<ChartTip />} cursor={{ stroke: 'var(--color-ink-soft)', strokeWidth: 1 }} isAnimationActive={false} />
@@ -115,11 +109,9 @@ export function GlucosePanel() {
 
           <div className="grid gap-2 px-5 pt-2 pb-4">
             <TirBar below={s.below} inRange={s.inRange} above={s.above} />
-            <p className="text-sm text-ink-soft">
-              <span className="font-semibold text-ink tabular">{s.inRange}%</span> од времето во целниот опсег,{' '}
-              <span className="tabular text-ink">{s.above}%</span> над 10,{' '}
-              <span className="tabular text-ink">{s.below}%</span> под 3,9. Просек{' '}
-              <span className="tabular text-ink">{num1(s.avg)}</span> mmol/L од <span className="tabular">{s.n}</span> мерења.
+            <p className="text-sm text-ink-soft" title={`${s.above}% над 10, ${s.below}% под 3,9, ${s.n} мерења`}>
+              <span className="font-semibold text-ink tabular">{s.inRange}%</span> во опсег 3,9–10, просек{' '}
+              <span className="tabular text-ink">{num1(s.avg)}</span> mmol/L
             </p>
           </div>
         </>

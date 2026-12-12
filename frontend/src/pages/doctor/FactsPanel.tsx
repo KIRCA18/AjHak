@@ -8,7 +8,6 @@ const groups: { kind: FactKind; title: string }[] = [
   { kind: 'therapy', title: 'Терапија' },
   { kind: 'surgery', title: 'Операции' },
   { kind: 'limit', title: 'Ограничувања' },
-  { kind: 'device', title: 'Уреди' },
 ]
 const year = (iso?: string | null) => (iso ? iso.slice(0, 4) : null)
 
@@ -32,15 +31,15 @@ function FactRow({ f, onOpenDoc }: { f: Fact; onOpenDoc: (id: string) => void })
 
 export function FactsPanel({ patient, onOpenDoc }: { patient: PatientProfile; onOpenDoc: (id: string) => void }) {
   return (
-    <Panel title="Картон" id="facts-title" meta="Клиничка меморија на асистентот">
-      <div className="px-5 pb-4">
+    <Panel title="Картон" id="facts-title">
+      <div className="space-y-3 px-5 pb-4">
         {groups.map(g => {
           const items = patient.facts.filter(f => f.kind === g.kind)
           if (!items.length) return null
           return (
-            <div key={g.kind} className="border-t border-rule/70 pt-2 first:border-t-0 first:pt-0">
-              <h3 className="pt-1 text-xs font-medium text-ink-soft">{g.title}</h3>
-              <ul className="divide-y divide-rule/50">{items.map(f => <FactRow key={f.id} f={f} onOpenDoc={onOpenDoc} />)}</ul>
+            <div key={g.kind}>
+              <h3 className="text-xs font-medium text-ink-soft">{g.title}</h3>
+              <ul>{items.map(f => <FactRow key={f.id} f={f} onOpenDoc={onOpenDoc} />)}</ul>
             </div>
           )
         })}

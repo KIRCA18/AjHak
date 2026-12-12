@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react'
-import { Area, AreaChart, CartesianGrid, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { GlucoseReading } from '../../api/types'
 import { fmt1, fmtTime } from '../../components/shared/format'
 import { STATUS_WORD, TARGET_HIGH, TARGET_LOW, statusOf } from './glucoseFormat'
@@ -57,7 +57,6 @@ export function GlucoseChart({ readings, height = 150 }: { readings: GlucoseRead
               <stop offset={1} stopColor="var(--color-stamp)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="var(--color-rule)" strokeOpacity={0.6} />
           <ReferenceArea y1={TARGET_LOW} y2={TARGET_HIGH} fill="var(--color-ok-wash)" fillOpacity={0.8} stroke="none" ifOverflow="visible" />
           <XAxis dataKey="t" type="number" domain={[t0, t1]} ticks={ticks} tickFormatter={fmtTime}
             tick={{ fontSize: 11, fill: 'var(--color-ink-soft)' }} axisLine={false} tickLine={false} />

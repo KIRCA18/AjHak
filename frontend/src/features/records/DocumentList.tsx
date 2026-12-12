@@ -1,5 +1,4 @@
-import { formatDate } from '../../components/shared/Stamp'
-import { docLabel } from '../../components/shared/Stamp'
+import { docLabel, formatDate } from '../../components/shared/Stamp'
 import { Skeleton } from '../../components/shared/Spinner'
 import { useDocViewer } from './DocViewerContext'
 import { usePatientData } from './PatientDataContext'
@@ -13,15 +12,14 @@ export function DocumentList() {
   )
   if (!documents.length) return <p className="text-sm text-ink-soft">Нема документи во картонот. Скенирајте наод за да го додадете.</p>
   return (
-    <ul className="divide-y divide-rule overflow-hidden rounded-[var(--radius-sheet)] border border-rule bg-sheet">
+    <ul className="overflow-hidden rounded-[var(--radius-sheet)] border border-rule bg-sheet py-1">
       {documents.map(d => (
         <li key={d.id}>
           <button type="button" onClick={() => open(d.id)} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-stamp-wash/40">
             <span className="mt-0.5 w-9 shrink-0 rounded-[var(--radius-stamp)] border border-stamp/60 py-0.5 text-center text-xs font-semibold text-stamp tabular">{docLabel(d.id)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs text-ink-soft">{d.typeLabel}{d.origin === 'ocr' ? ', скениран' : ''}</span>
               <span className="block text-base font-medium leading-snug text-ink">{d.title}</span>
-              <span className="block truncate text-xs text-ink-soft">{d.institution}</span>
+              <span className="block text-sm text-ink-soft">{d.typeLabel}{d.origin === 'ocr' ? ', скениран' : ''}</span>
             </span>
             <span className="shrink-0 pt-0.5 text-sm tabular text-ink-soft">{formatDate(d.date)}</span>
           </button>

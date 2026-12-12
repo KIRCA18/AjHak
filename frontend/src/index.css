@@ -34,6 +34,8 @@
 }
 
 html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper); }
+/* "Поголем текст" in the patient's menu: every rem-based size grows together. */
+html.vz-large { font-size: 112.5%; }
 body { margin: 0; font-size: var(--text-base); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 .tabular { font-variant-numeric: tabular-nums; }
 

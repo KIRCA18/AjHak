@@ -11,13 +11,10 @@ import { isDemoMode, setDemoMode } from './demoMode'
 type Tab = 'demo' | 'model'
 const TABS = [{ key: 'demo' as const, label: 'Демо' }, { key: 'model' as const, label: 'Модел' }]
 
-function Block({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-2">
-      <div>
-        <h3 className="text-base font-semibold">{title}</h3>
-        {hint && <p className="text-xs text-ink-soft">{hint}</p>}
-      </div>
+      <h3 className="text-base font-semibold">{title}</h3>
       {children}
     </section>
   )
@@ -89,12 +86,9 @@ export default function DemoSimulator() {
           tabIndex={-1}
           className="vz-drawer fixed inset-y-0 right-0 z-40 flex w-[min(28rem,100vw)] flex-col border-l border-rule bg-paper shadow-[0_0_48px_rgb(24_33_58/0.18)] outline-none"
         >
-          <header className="border-b border-rule bg-sheet px-5 pt-4 pb-3">
+          <header className="bg-sheet px-5 pt-4 pb-3">
             <div className="flex items-start gap-3">
-              <div className="flex-1">
-                <h2 id="sim-title" className="text-lg leading-tight font-semibold">Демо симулатор</h2>
-                <p className="text-xs text-ink-soft">Само за презентација. Ctrl+Shift+D го отвора и затвора.</p>
-              </div>
+              <h2 id="sim-title" className="flex-1 text-lg leading-tight font-semibold" title="Ctrl+Shift+D го отвора и затвора">Демо симулатор</h2>
               <button type="button" onClick={() => setOpen(false)}
                 className="rounded-[var(--radius-control)] border border-rule px-3 py-1.5 text-sm hover:bg-stamp-wash">
                 Затвори
@@ -106,16 +100,16 @@ export default function DemoSimulator() {
           <div role="tabpanel" aria-label={TABS.find(t => t.key === tab)?.label} className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
             {tab === 'demo' ? (
               <div className="grid gap-6">
-                <Block title="Сценарија" hint="Настаните стигнуваат во живо кај пациентот и кај лекарот.">
+                <Block title="Сценарија">
                   <ScenarioButtons notify={notify} />
                 </Block>
-                <Block title="Спореди" hint="Цел екран: општ модел наспроти Везилка, на исто прашање.">
+                <Block title="Спореди">
                   <button type="button" onClick={() => setComparing(true)}
                     className="rounded-[var(--radius-control)] bg-stamp px-4 py-2.5 text-left font-medium text-sheet hover:bg-stamp/90">
                     Отвори споредба
                   </button>
                 </Block>
-                <Block title="Прашања за демо" hint="Клик го внесува прашањето во разговорот на пациентот и го копира.">
+                <Block title="Прашања за демо">
                   <DemoPrompts notify={notify} />
                 </Block>
               </div>
@@ -125,7 +119,7 @@ export default function DemoSimulator() {
           </div>
 
           <ToastStack toasts={toasts} />
-          <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule bg-sheet px-5 py-2.5 text-sm">
+          <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-sheet px-5 py-2.5 text-sm">
             <a href={onDoctor ? '/' : '/doctor'} target="_blank" rel="noreferrer" className="text-stamp underline-offset-2 hover:underline">
               {onDoctor ? 'Апликација за пациентот во нов прозорец' : 'Екран на лекарот во нов прозорец'}
             </a>

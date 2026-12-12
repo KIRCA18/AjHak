@@ -1,20 +1,16 @@
-import { Link } from 'react-router-dom'
 import { Skeleton } from '../../components/shared/Spinner'
 import { usePatientData } from '../records/PatientDataContext'
 import { SLOT_LABEL, mealNote, slotsFor, type Slot } from './schedule'
 
 /** Today's therapy grouped by time of day (from the therapy facts). */
-export function TherapyToday({ compact = false }: { compact?: boolean }) {
+export function TherapyToday() {
   const { profile, loading } = usePatientData()
   const therapy = (profile?.facts ?? []).filter(f => f.kind === 'therapy')
   const slots: Slot[] = ['morning', 'evening', 'daily']
 
   return (
     <section aria-labelledby="tt-h" className="rounded-[var(--radius-sheet)] border border-rule bg-sheet p-4">
-      <div className="flex items-baseline justify-between">
-        <h2 id="tt-h" className="text-sm font-semibold text-ink">Терапија денес</h2>
-        {compact && <Link to="/terapija" className="text-xs font-medium text-stamp underline-offset-4 hover:underline">Провери лек</Link>}
-      </div>
+      <h2 id="tt-h" className="text-base font-semibold text-ink">Терапија денес</h2>
       {loading && !profile && <div className="mt-3 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>}
       {profile && !therapy.length && <p className="mt-2 text-sm text-ink-soft">Во картонот нема запишана терапија.</p>}
       <div className="mt-2 space-y-3">

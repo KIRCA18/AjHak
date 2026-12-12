@@ -9,7 +9,7 @@ const FALLBACK: Scenario[] = [
   { id: 'belly', label: 'Болка долу десно во стомакот', prompt: 'Ме боли долу десно во стомакот. Дали може да е слепо црево?' },
 ]
 
-/** Starter prompts from the demo scenarios, with a built-in fallback list. */
+/** Up to three starter prompts from the demo scenarios, with a built-in fallback list. */
 export function Suggestions({ onPick }: { onPick: (prompt: string) => void }) {
   const [items, setItems] = useState<Scenario[] | null>(null)
   useEffect(() => {
@@ -21,7 +21,7 @@ export function Suggestions({ onPick }: { onPick: (prompt: string) => void }) {
       .then(s => { if (alive) setItems(s.length ? s : FALLBACK) }).catch(() => { if (alive) setItems(FALLBACK) })
     return () => { alive = false }
   }, [])
-  const list = items ?? []
+  const list = (items ?? []).slice(0, 3)
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Предлози за прашања">
       {list.map(s => (

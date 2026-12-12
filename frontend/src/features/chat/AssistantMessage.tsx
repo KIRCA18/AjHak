@@ -38,7 +38,7 @@ function EmergencyNote({ payload }: { payload: EmergencyPayload }) {
 export function AssistantMessage({ msg }: { msg: AssistantMsg }) {
   const { open } = useDocViewer()
   const { retry, busy } = useChat()
-  const { profile, docById } = usePatientData()
+  const { docById } = usePatientData()
   const layout = useLayout()
   const demo = useDemo()
   const streaming = msg.status === 'streaming'
@@ -67,22 +67,17 @@ export function AssistantMessage({ msg }: { msg: AssistantMsg }) {
       {stripped && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-control)] bg-stamp-wash/60 px-3 py-2 font-sans text-xs text-ink">
           <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-stamp" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.2-2.3 5.8-5.5 7-3.2-1.2-5.5-3.8-5.5-7v-4z" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M5.5 8l1.8 1.8L10.8 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>Одговорот е проверен против вашиот картон: исклучена состојба отстранета</span>
-          {stripped.violations.filter(v => v.sourceDocId).slice(0, 2).map(v => {
+          <span>Отстранет е дел што се коси со вашиот картон</span>
+          {stripped.violations.filter(v => v.sourceDocId).slice(0, 1).map(v => {
             const doc = docById(v.sourceDocId)
-            const fact = profile?.facts.find(f => f.id === v.factId)
-            return <span key={v.factId + v.term} className="inline-flex items-center gap-1.5">
-              {fact && <span className="text-ink-soft">{fact.label}</span>}
-              <SourceStamp docId={v.sourceDocId!} typeLabel={doc?.typeLabel} date={doc?.date} onOpen={open} />
-            </span>
+            return <SourceStamp key={v.factId + v.term} docId={v.sourceDocId!} typeLabel={doc?.typeLabel} date={doc?.date} onOpen={open} />
           })}
         </div>
       )}
 
       {msg.status === 'done' && msg.citations.length > 0 && (
-        <div className="mt-4 border-t border-rule pt-3 font-sans">
-          <p className="mb-1.5 text-xs text-ink-soft">Извори од вашиот картон</p>
-          <ul className="flex flex-wrap gap-1.5">
+        <div className="mt-4 font-sans">
+          <ul className="flex flex-wrap gap-1.5" aria-label="Извори од вашиот картон">
             {msg.citations.map(c => (
               <li key={c.docId}><SourceStamp docId={c.docId} typeLabel={c.typeLabel} date={c.date} onOpen={open} /></li>
             ))}

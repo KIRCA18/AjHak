@@ -15,6 +15,9 @@ export interface AssistantMsg {
 export interface InsightMsg { kind: 'insight'; id: string; insight: Insight }
 export type ChatMsg = UserMsg | AssistantMsg | InsightMsg
 
+/** One past or current conversation, kept in this browser. `serverId` lets the backend continue it. */
+export interface Conversation { id: string; title: string; updatedAt: number; serverId?: string; messages: ChatMsg[] }
+
 interface ChatApi {
   messages: ChatMsg[]
   busy: boolean
@@ -24,11 +27,41 @@ interface ChatApi {
   activeFactIds: string[]
   /** Changes whenever a new answer lands, so the stitch animation replays. */
   activeKey: string | null
+  /** Conversations with at least one question, newest first. */
+  conversations: Conversation[]
+  currentId: string
+  newConversation: () => void
+  openConversation: (id: string) => void
+  /** Forget every saved conversation in this browser and start a new one. */
+  clearHistory: () => void
 }
 
 const Ctx = createContext<ChatApi | null>(null)
 let seq = 0
 const nid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`
+
+const STORE = 'vz.chat.v1'
+const MAX_SAVED = 30
+
+/** An answer cut off by a reload or a switch is shown as interrupted, with the retry button. */
+function settle(list: ChatMsg[]): ChatMsg[] {
+  return list.map(m => m.kind === 'assistant' && (m.status === 'thinking' || m.status === 'streaming')
+    ? { ...m, status: m.text ? 'done' : 'error', error: m.text ? null : 'Одговорот беше прекинат.' }
+    : m)
+}
+
+function loadSaved(): Conversation[] {
+  try {
+    const raw = localStorage.getItem(STORE)
+    const list = raw ? (JSON.parse(raw) as Conversation[]) : []
+    return Array.isArray(list) ? list.map(c => ({ ...c, messages: settle(c.messages) })) : []
+  } catch { return [] }
+}
+
+const titleOf = (list: ChatMsg[]) => {
+  const first = list.find((m): m is UserMsg => m.kind === 'user')?.text ?? ''
+  return first.length > 60 ? `${first.slice(0, 57).trimEnd()}…` : first
+}
 
 const blankAnswer = (id: string, prompt: string): AssistantMsg => ({
   kind: 'assistant', id, prompt, status: 'thinking', text: '', citations: [], usedFactIds: [],
@@ -38,6 +71,9 @@ const blankAnswer = (id: string, prompt: string): AssistantMsg => ({
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatMsg[]>([])
   const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState<Conversation[]>(loadSaved)
+  const [currentId, setCurrentId] = useState(() => nid('c'))
+  const touched = useRef(0)
   const conversationId = useRef<string | undefined>(undefined)
   const abort = useRef<AbortController | null>(null)
   const { raise } = useEmergency()
@@ -85,6 +121,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const t = text.trim()
     if (!t || abort.current) return
     const aid = nid('a')
+    touched.current = Date.now()
     setMessages(list => [...list, { kind: 'user', id: nid('u'), text: t }, blankAnswer(aid, t)])
     void run(aid, t)
   }, [run])
@@ -107,7 +144,56 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     conversationId.current = undefined
     setBusy(false)
     setMessages([])
+    setSaved([])
+    setCurrentId(nid('c'))
   })
+
+  // Keep the current conversation in the saved list once it has a question.
+  useEffect(() => {
+    if (!messages.some(m => m.kind === 'user')) return
+    setSaved(list => {
+      const prev = list.find(c => c.id === currentId)
+      const conv: Conversation = {
+        id: currentId, title: titleOf(messages), messages, serverId: conversationId.current,
+        updatedAt: touched.current || prev?.updatedAt || Date.now(),
+      }
+      return [conv, ...list.filter(c => c.id !== currentId)].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_SAVED)
+    })
+  }, [messages, currentId])
+
+  // Write to the browser at most twice a second, so streaming tokens don't hammer storage.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try { localStorage.setItem(STORE, JSON.stringify(saved)) } catch { /* storage full or blocked: history stays in memory */ }
+    }, 500)
+    return () => clearTimeout(t)
+  }, [saved])
+
+  const stop = () => { abort.current?.abort(); abort.current = null; setBusy(false) }
+  const newConversation = useCallback(() => {
+    stop()
+    conversationId.current = undefined
+    touched.current = 0
+    setMessages(list => (list.some(m => m.kind === 'user') ? [] : list))
+    setCurrentId(nid('c'))
+  }, [])
+  const clearHistory = useCallback(() => {
+    stop()
+    conversationId.current = undefined
+    touched.current = 0
+    setMessages([])
+    setSaved([])
+    setCurrentId(nid('c'))
+  }, [])
+  const openConversation = useCallback((id: string) => {
+    const c = saved.find(x => x.id === id)
+    if (!c || id === currentId) return
+    stop()
+    conversationId.current = c.serverId
+    touched.current = 0
+    setCurrentId(c.id)
+    setMessages(settle(c.messages))
+  }, [saved, currentId])
   useEffect(() => () => abort.current?.abort(), [])
 
   const { activeFactIds, activeKey } = useMemo(() => {
@@ -119,7 +205,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     return { activeFactIds: [] as string[], activeKey: null }
   }, [messages])
 
-  const value = useMemo(() => ({ messages, busy, send, retry, activeFactIds, activeKey }), [messages, busy, send, retry, activeFactIds, activeKey])
+  const value = useMemo(() => ({
+    messages, busy, send, retry, activeFactIds, activeKey, conversations: saved, currentId, newConversation, openConversation, clearHistory,
+  }), [messages, busy, send, retry, activeFactIds, activeKey, saved, currentId, newConversation, openConversation, clearHistory])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

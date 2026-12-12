@@ -18,10 +18,6 @@ function EmptyState() {
   return (
     <div className="max-w-[60ch] pt-4 md:pt-10">
       <h1 className="font-serif text-2xl font-semibold leading-tight text-ink">{greeting()}{first ? `, ${first}` : ''}.</h1>
-      <p className="mt-3 font-serif text-base leading-relaxed text-ink-soft">
-        Прашајте за вашите наоди, терапија или исхрана. Одговарам само од вашиот картон и под секој одговор ги
-        покажувам документите на кои се потпирам.
-      </p>
       <div className="mt-6"><Suggestions onPick={send} /></div>
     </div>
   )
@@ -59,7 +55,7 @@ export function ChatView() {
           })}
         </div>
       </div>
-      <div className="border-t border-rule bg-paper px-3 pt-2 md:px-6">
+      <div className="bg-paper px-3 pt-2 md:px-6">
         <div className="mx-auto max-w-3xl"><Composer /></div>
       </div>
     </div>

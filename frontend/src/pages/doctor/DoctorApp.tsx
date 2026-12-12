@@ -21,21 +21,17 @@ const BASE_TITLE = 'Везилка Здравје · Лекар'
 
 function PatientIdentity({ p }: { p: PatientProfile }) {
   const allergies = p.facts.filter(f => f.kind === 'allergy')
-  const cgm = p.devices.find(d => d.kind === 'CGM')
   return (
     <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
       <div>
         <h1 className="text-2xl leading-tight font-semibold">{p.fullName}</h1>
-        <p className="text-sm text-ink-soft">
-          <span className="tabular">{p.age}</span> год., {p.sex === 'M' ? 'машки' : 'женски'}, роден{p.sex === 'M' ? '' : 'а'}{' '}
-          <span className="tabular">{formatDate(p.dateOfBirth)}</span>, {p.city}, <span className="tabular">{p.heightCm}</span> cm
-          {cgm && <>, сензор за глукоза од <span className="tabular">{formatDate(cgm.since)}</span></>}
+        <p className="text-sm text-ink-soft" title={`Роден${p.sex === 'M' ? '' : 'а'} ${formatDate(p.dateOfBirth)}, ${p.heightCm} cm`}>
+          <span className="tabular">{p.age}</span> год., {p.city}
         </p>
       </div>
       {allergies.length > 0 && (
         <p className="rounded-[var(--radius-control)] bg-caution-wash px-3 py-1 text-sm">
-          <span className="text-ink-soft">Алергија: </span>
-          <span className="font-semibold">{allergies.map(a => a.label.replace(/^Алергија на /i, '')).join(', ')}</span>
+          <span className="font-semibold">Алергија на {allergies.map(a => a.label.replace(/^Алергија на /i, '')).join(', ')}</span>
         </p>
       )}
     </div>
@@ -84,7 +80,7 @@ export default function DoctorApp() {
       />
 
       <div className="flex flex-1 flex-col min-[1100px]:grid min-[1100px]:min-h-0 min-[1100px]:grid-cols-[minmax(20rem,24rem)_1fr]">
-        <aside className="flex flex-col border-b border-rule bg-paper max-[1099px]:max-h-[60vh] min-[1100px]:min-h-0 min-[1100px]:border-r min-[1100px]:border-b-0">
+        <aside className="flex flex-col bg-paper max-[1099px]:max-h-[60vh] min-[1100px]:min-h-0">
           <AlertInbox state={alerts} patientName={name} onOpenDoc={setDocId} />
         </aside>
 
@@ -102,8 +98,8 @@ export default function DoctorApp() {
               <PatientIdentity p={p} />
               <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]">
                 <div className="grid min-w-0 gap-5">
-                  <GlucosePanel />
                   <BriefPanel onOpenDoc={setDocId} />
+                  <GlucosePanel />
                   <LabsTable labs={p.labs} onOpenDoc={setDocId} />
                 </div>
                 <div className="grid min-w-0 gap-5">

@@ -57,8 +57,8 @@ function ValidationNote({ v, facts }: { v: ValidationReport; facts: Fact[] }) {
   )
 }
 
-export function CompareColumn({ mode, title, subtitle, s, facts, onOpenDoc }: {
-  mode: ChatMode; title: string; subtitle: string; s: StreamState; facts: Fact[]; onOpenDoc: (id: string) => void
+export function CompareColumn({ mode, title, s, facts, onOpenDoc }: {
+  mode: ChatMode; title: string; s: StreamState; facts: Fact[]; onOpenDoc: (id: string) => void
 }) {
   const grounded = mode === 'grounded'
   const cited = grounded ? [...new Set([...s.text.matchAll(TAG)].map(m => m[1]))] : []
@@ -70,9 +70,8 @@ export function CompareColumn({ mode, title, subtitle, s, facts, onOpenDoc }: {
   return (
     <section aria-labelledby={`col-${mode}`} aria-busy={s.status === 'streaming'}
       className={`flex min-h-0 flex-col rounded-[var(--radius-sheet)] border ${grounded ? 'border-stamp/40 bg-sheet' : 'border-rule bg-paper'}`}>
-      <header className={`border-b px-6 py-4 ${grounded ? 'border-stamp/30 bg-stamp-wash' : 'border-rule'}`}>
+      <header className={`px-6 py-4 ${grounded ? 'bg-stamp-wash' : ''}`}>
         <h2 id={`col-${mode}`} className={`text-2xl leading-tight font-semibold ${grounded ? 'text-stamp' : ''}`}>{title}</h2>
-        <p className="mt-0.5 text-base text-ink-soft">{subtitle}</p>
         <div className="mt-2"><ModelBadge s={s} /></div>
       </header>
 
@@ -99,7 +98,7 @@ export function CompareColumn({ mode, title, subtitle, s, facts, onOpenDoc }: {
         {s.error && <p role="alert" className="mt-3 text-lg text-alarm">{s.error}</p>}
 
         {grounded && s.status === 'done' && (
-          <div className="mt-6 grid gap-4 border-t border-rule pt-4">
+          <div className="mt-6 grid gap-4">
             {cited.length > 0 && (
               <div>
                 <h3 className="text-base font-semibold">Извори од картонот</h3>

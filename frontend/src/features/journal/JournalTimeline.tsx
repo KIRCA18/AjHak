@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { url } from '../../api/client'
 import type { JournalEntry } from '../../api/types'
 import { dayLabel, fmtTime, sameDay } from '../../components/shared/format'
@@ -6,26 +7,21 @@ import { useJournal } from './JournalContext'
 import { KIND_LABEL, KindIcon, measurementParts } from './journalUi'
 
 const src = (u: string) => (/^(https?:|blob:|data:)/.test(u) ? u : url(u))
-const SOURCE_WORD: Record<JournalEntry['source'], string | null> = { text: null, voice: 'внесено со глас', photo: 'со фотографија' }
 
 function Entry({ e }: { e: JournalEntry }) {
   const parts = measurementParts(e.measurements)
   const images = e.attachments.filter(a => a.kind === 'image')
   return (
-    <li className="relative flex gap-3 pb-5 pl-0 last:pb-0">
-      <span className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border border-rule bg-sheet text-stamp">
+    <li className="flex gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-stamp-wash text-stamp" title={KIND_LABEL[e.kind]}>
         <KindIcon kind={e.kind} />
+        <span className="sr-only">{KIND_LABEL[e.kind]}</span>
       </span>
-      <div className="min-w-0 flex-1 pt-1">
-        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-soft">
-          <span className="font-semibold tabular text-ink">{fmtTime(e.ts)}</span>
-          <span>{KIND_LABEL[e.kind]}</span>
-          {SOURCE_WORD[e.source] && <span>{SOURCE_WORD[e.source]}</span>}
-        </p>
-        {e.text && <p className="mt-0.5 text-base text-ink">{e.text}</p>}
+      <div className="min-w-0 flex-1 pt-1.5">
+        {e.text && <p className="text-base text-ink">{e.text}</p>}
         {parts.length > 0 && (
           <ul className="mt-1.5 flex flex-wrap gap-1.5">
-            {parts.map(p => <li key={p} className="rounded-[var(--radius-stamp)] bg-paper px-2 py-0.5 text-sm tabular text-ink ring-1 ring-rule">{p}</li>)}
+            {parts.map(p => <li key={p} className="rounded-[var(--radius-stamp)] bg-sheet px-2 py-0.5 text-sm tabular text-ink">{p}</li>)}
           </ul>
         )}
         {images.length > 0 && (
@@ -39,14 +35,16 @@ function Entry({ e }: { e: JournalEntry }) {
           </div>
         )}
       </div>
+      <span className="shrink-0 pt-1.5 text-sm tabular text-ink-soft">{fmtTime(e.ts)}</span>
     </li>
   )
 }
 
-/** Journal timeline grouped by day, newest first. */
-export function JournalTimeline({ limit }: { limit?: number }) {
+/** Journal timeline grouped by day, newest first. Shows the latest entries; older ones on request. */
+export function JournalTimeline({ limit = 10 }: { limit?: number }) {
   const { entries, loading, error, reload } = useJournal()
-  const list = limit ? entries.slice(0, limit) : entries
+  const [all, setAll] = useState(false)
+  const list = all ? entries : entries.slice(0, limit)
 
   if (loading && !entries.length) return (
     <div className="space-y-4" aria-label="Се вчитува дневникот">
@@ -69,11 +67,16 @@ export function JournalTimeline({ limit }: { limit?: number }) {
       {groups.map(g => (
         <section key={g.day} aria-label={g.day}>
           <h3 className="mb-3 text-sm font-semibold text-ink">{g.day}</h3>
-          <ol className="relative before:absolute before:top-2 before:bottom-2 before:left-[17.5px] before:w-px before:bg-rule">
+          <ol className="space-y-4">
             {g.items.map(e => <Entry key={e.id} e={e} />)}
           </ol>
         </section>
       ))}
+      {list.length < entries.length && (
+        <button type="button" onClick={() => setAll(true)} className="text-sm font-medium text-stamp underline-offset-4 hover:underline">
+          Прикажи постари
+        </button>
+      )}
     </div>
   )
 }

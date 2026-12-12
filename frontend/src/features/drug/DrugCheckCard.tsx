@@ -2,7 +2,7 @@ import { Suspense, lazy, useMemo, useState } from 'react'
 import type { DrugCheckResult } from '../../api/types'
 import { Spinner } from '../../components/shared/Spinner'
 import { DrugPath } from './DrugPath'
-import { SEVERITY_WORD, STATUS_SURFACE, buildChains, headline } from './drugModel'
+import { STATUS_SURFACE, buildChains, headline } from './drugModel'
 
 const DrugGraph = lazy(() => import('./DrugGraph'))
 
@@ -18,11 +18,14 @@ function StatusIcon({ status }: { status: DrugCheckResult['status'] }) {
   )
 }
 
-/** Deterministic drug check result: plain headline, the path to your record, leaflet quotes, alternatives. */
+/**
+ * Deterministic drug check result: plain headline, the path to your record, what to do.
+ * The per-finding explanations (the answer below repeats them), leaflet quotes and the graph stay behind "Детали".
+ */
 export function DrugCheckCard({ result }: { result: DrugCheckResult }) {
-  const [showGraph, setShowGraph] = useState(false)
+  const [details, setDetails] = useState(false)
   const chains = useMemo(() => buildChains(result), [result])
-  const p = result.product
+  const hasDetails = result.findings.length > 0 || result.graph.nodes.length > 0
 
   return (
     <section aria-label="Проверка на лек" className={`rounded-[var(--radius-control)] border-l-4 p-4 font-sans ${STATUS_SURFACE[result.status]}`}>
@@ -30,60 +33,44 @@ export function DrugCheckCard({ result }: { result: DrugCheckResult }) {
         <StatusIcon status={result.status} />
         <div className="min-w-0">
           <h3 className="text-lg font-semibold leading-snug text-ink text-pretty">{headline(result)}</h3>
-          {p && (
-            <p className="mt-0.5 text-sm text-ink-soft">
-              {p.brand}, {p.form}. Активна супстанција: {p.ingredients.map(i => i.name).join(', ')}.
-            </p>
-          )}
-          {!p && <p className="mt-0.5 text-sm text-ink-soft">Проверете го името на пакувањето или прашајте го фармацевтот.</p>}
+          {!result.product && <p className="mt-0.5 text-sm text-ink-soft">Проверете го името на пакувањето или прашајте го фармацевтот.</p>}
         </div>
       </div>
 
       {chains.length > 0 && <div className="mt-4"><DrugPath chains={chains} /></div>}
 
-      {result.findings.length > 0 && (
-        <ul className="mt-4 space-y-3">
-          {result.findings.map(f => (
-            <li key={f.ruleId + f.patientFact.label} className="rounded-[var(--radius-control)] bg-sheet/80 p-3">
-              <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-ink">
-                {f.title}
-                <span className="text-xs font-normal text-ink-soft">{SEVERITY_WORD[f.severity]}</span>
-              </p>
-              <p className="mt-1 text-sm text-ink">{f.explanation}</p>
-              {f.leafletQuote && (
-                <p className="mt-2 border-l-2 border-rule pl-3 font-serif text-sm leading-relaxed text-ink-soft">
-                  Од упатството за употреба: {f.leafletSection}: „{f.leafletQuote}“
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
       {result.alternatives.length > 0 && (
-        <ul className="mt-4 space-y-1 text-sm text-ink">
-          {result.alternatives.map(a => (
-            <li key={a.productId}>
-              <span className="font-semibold">Можна алтернатива: {a.brand}</span>, прашајте го фармацевтот.
-              {a.note && <span className="text-ink-soft"> {a.note}</span>}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-3 text-sm text-ink">
+          <span className="font-semibold">Можна алтернатива: {result.alternatives.map(a => a.brand).join(', ')}</span>, прашајте го фармацевтот.
+        </p>
       )}
 
       {result.status !== 'ok' && <p className="mt-3 text-sm text-ink-soft">Прашајте го вашиот фармацевт или матичен лекар пред да го земете.</p>}
 
-      {result.graph.nodes.length > 0 && (
+      {hasDetails && (
         <div className="mt-3">
-          <button type="button" onClick={() => setShowGraph(s => !s)} aria-expanded={showGraph}
+          <button type="button" onClick={() => setDetails(s => !s)} aria-expanded={details}
             className="text-sm font-medium text-stamp underline-offset-4 hover:underline">
-            {showGraph ? 'Скриј го графот' : 'Прикажи го графот'}
+            {details ? 'Скриј ги деталите' : 'Детали'}
           </button>
-          {showGraph && (
-            <div className="mt-2">
-              <Suspense fallback={<div className="flex h-[300px] items-center justify-center text-sm text-ink-soft"><Spinner label="Се вчитува графот" /></div>}>
-                <DrugGraph graph={result.graph} />
-              </Suspense>
+          {details && (
+            <div className="mt-3 space-y-3">
+              {result.findings.map(f => (
+                <div key={f.ruleId + f.patientFact.label} className="text-sm">
+                  <p className="text-ink"><span className="font-semibold">{f.title}.</span> {f.explanation}</p>
+                  {f.leafletQuote && (
+                    <p className="mt-1 font-serif leading-relaxed text-ink-soft">Од упатството за употреба, {f.leafletSection}: „{f.leafletQuote}“</p>
+                  )}
+                </div>
+              ))}
+              {result.alternatives.filter(a => a.note).map(a => (
+                <p key={a.productId} className="text-sm text-ink-soft"><span className="text-ink">{a.brand}:</span> {a.note}</p>
+              ))}
+              {result.graph.nodes.length > 0 && (
+                <Suspense fallback={<div className="flex h-[300px] items-center justify-center text-sm text-ink-soft"><Spinner label="Се вчитува графот" /></div>}>
+                  <DrugGraph graph={result.graph} />
+                </Suspense>
+              )}
             </div>
           )}
         </div>

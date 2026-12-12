@@ -30,9 +30,9 @@ export function AlertInbox({ state, patientName, onOpenDoc }: {
     <section aria-labelledby="inbox-title" className="flex min-h-0 flex-col">
       <header className="flex items-baseline gap-2 px-4 pt-4 pb-2">
         <h2 id="inbox-title" className="text-base font-semibold">Аларми</h2>
-        <span className="text-xs text-ink-soft tabular">
-          {pinned.length > 0 ? `${pinned.length} чека потврда, ${total} вкупно` : `${total} вкупно`}
-        </span>
+        {pinned.length > 0 && (
+          <span className="rounded-full bg-alarm px-2 text-xs font-semibold text-white tabular" title="Чекаат потврда">{pinned.length}</span>
+        )}
       </header>
 
       {/* Screen readers hear new critical alerts immediately. */}
@@ -47,9 +47,7 @@ export function AlertInbox({ state, patientName, onOpenDoc }: {
         )}
         {state.loading && !total && !state.error && <p className="px-2 py-3 text-sm text-ink-soft">Се вчитуваат алармите…</p>}
         {!state.loading && !state.error && total === 0 && (
-          <p className="px-2 py-3 text-sm text-ink-soft">
-            Нема аларми. Итните известувања од пациентот ќе се појават тука веднаш, со звучен сигнал.
-          </p>
+          <p className="px-2 py-3 text-sm text-ink-soft">Нема аларми.</p>
         )}
 
         {pinned.length > 0 && (
@@ -57,7 +55,6 @@ export function AlertInbox({ state, patientName, onOpenDoc }: {
         )}
         {rest.length > 0 && (
           <>
-            {pinned.length > 0 && <h3 className="px-2 pb-1 text-xs font-medium text-ink-soft">Претходни</h3>}
             <ul aria-label="Аларми" className="space-y-1">{rest.map(item)}</ul>
           </>
         )}

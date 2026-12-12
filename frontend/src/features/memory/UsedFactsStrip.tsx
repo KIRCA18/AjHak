@@ -7,7 +7,7 @@ export function UsedFactsStrip({ factIds }: { factIds: string[] }) {
   if (!facts.length) return null
   return (
     <div className="mt-4 border-l-2 border-dashed border-thread pl-3">
-      <p className="text-xs font-medium text-thread">Користени факти од вашиот картон</p>
+      <p className="text-xs font-medium text-thread">Користено од вашиот картон</p>
       <ul className="mt-1 space-y-0.5 text-xs text-ink">
         {facts.map(f => <li key={f.id}>{f.label}</li>)}
       </ul>

@@ -3,22 +3,22 @@ import { Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-do
 import { useLayout } from '../../components/shared/useMediaQuery'
 import { ChatProvider } from '../../features/chat/ChatContext'
 import { ChatView } from '../../features/chat/ChatView'
+import { ConversationList } from '../../features/chat/ConversationList'
 import { ASK_EVENT } from '../../features/chat/speech'
 import { EmergencyProvider } from '../../features/emergency/EmergencyContext'
 import { GlucoseProvider } from '../../features/glucose/GlucoseContext'
-import { GlucosePanel, GlucoseStrip } from '../../features/glucose/GlucosePanel'
+import { GlucoseStrip } from '../../features/glucose/GlucosePanel'
 import { JournalProvider } from '../../features/journal/JournalContext'
 import { JournalView } from '../../features/journal/JournalView'
-import { QuickJournal } from '../../features/journal/QuickJournal'
 import { MemoryRail } from '../../features/memory/MemoryRail'
 import { DocViewer } from '../../features/records/DocViewer'
 import { DocViewerProvider } from '../../features/records/DocViewerContext'
 import { PatientDataProvider } from '../../features/records/PatientDataContext'
 import { RecordsView } from '../../features/records/RecordsView'
-import { TherapyToday } from '../../features/therapy/TherapyToday'
 import { TherapyView } from '../../features/therapy/TherapyView'
 import { DevicesView } from './DevicesView'
 import { Header } from './Header'
+import { SidePanel } from './SidePanel'
 import { TabBar } from './nav'
 
 const MOCK = import.meta.env.VITE_MOCK === '1'
@@ -51,7 +51,7 @@ function KartonRoute() {
   return (
     <Scroll>
       <div className="mx-auto w-full max-w-3xl space-y-10 px-4 py-5 md:px-6">
-        {layout === 'mobile' && <MemoryRail showLabs={false} />}
+        {layout === 'mobile' && <MemoryRail />}
         <RecordsView />
       </div>
     </Scroll>
@@ -78,25 +78,22 @@ function Shell() {
       {layout === 'mobile' && (
         <main className="relative min-h-0 flex-1 overflow-hidden"><Outlet /></main>
       )}
-      {layout === 'tablet' && (
-        <div className="grid min-h-0 flex-1 grid-cols-[300px_1fr]">
-          <aside aria-label="Вашиот картон и глукоза" className="vz-scroll relative min-h-0 space-y-6 overflow-y-auto border-r border-rule px-4 py-5">
-            <GlucosePanel chartHeight={120} />
-            <MemoryRail />
+      {layout === 'desktop' && (
+        <div className="grid min-h-0 flex-1 grid-cols-[232px_minmax(0,1fr)_300px]">
+          <aside aria-label="Разговори" className="vz-scroll min-h-0 overflow-y-auto bg-sheet px-3 py-3">
+            <ConversationList />
           </aside>
           <main className="relative min-h-0 overflow-hidden"><Outlet /></main>
+          <aside aria-label="Глукоза и вашиот картон" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
+            <SidePanel />
+          </aside>
         </div>
       )}
-      {layout === 'desktop' && (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(280px,320px)_1fr_minmax(320px,360px)]">
-          <aside aria-label="Што знам за вас" className="vz-scroll relative min-h-0 overflow-y-auto border-r border-rule px-5 py-5">
-            <MemoryRail />
-          </aside>
+      {layout === 'tablet' && (
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_280px]">
           <main className="relative min-h-0 overflow-hidden"><Outlet /></main>
-          <aside aria-label="Глукоза, терапија и дневник" className="vz-scroll relative min-h-0 space-y-4 overflow-y-auto border-l border-rule px-4 py-5">
-            <GlucosePanel />
-            <TherapyToday compact />
-            <QuickJournal />
+          <aside aria-label="Разговори, глукоза и вашиот картон" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
+            <SidePanel withHistory />
           </aside>
         </div>
       )}

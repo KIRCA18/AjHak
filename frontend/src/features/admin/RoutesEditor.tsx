@@ -44,7 +44,6 @@ export function RoutesEditor({ config, providers, onChange, notify }: {
     <div className="grid gap-5">
       <div>
         <h4 className="text-sm font-semibold">Кој модел што работи</h4>
-        <p className="text-xs text-ink-soft">Промената важи веднаш, без рестарт.</p>
         <div className="mt-2 grid gap-1.5">
           {ROUTES.map(r => (
             <label key={r.key} className="grid grid-cols-[1fr_9.5rem] items-center gap-2 text-sm">
@@ -64,7 +63,6 @@ export function RoutesEditor({ config, providers, onChange, notify }: {
 
       <div>
         <h4 className="text-sm font-semibold">Резервни модели, по редослед</h4>
-        <p className="text-xs text-ink-soft">Ако избраниот модел не одговори, се пробуваат овие, па зачуваните одговори.</p>
         {chain.length === 0 && <p className="mt-2 text-sm text-ink-soft">Нема резервни модели.</p>}
         <ol className="mt-2 grid gap-1">
           {chain.map((name, i) => (

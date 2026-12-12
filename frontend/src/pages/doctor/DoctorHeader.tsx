@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { Toggle } from './ui'
 
 /** Cross-stitch mark: two stitched X's, in stamp ink. */
@@ -19,25 +18,19 @@ export function DoctorHeader({ doctorName, practice, connected, sound, onSound, 
   sound: boolean; onSound: (v: boolean) => void; projector: boolean; onProjector: (v: boolean) => void
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-sheet px-5 py-2.5">
+    <header className="flex flex-wrap items-center gap-x-5 gap-y-2 bg-sheet px-5 py-2.5">
       <div className="flex items-center gap-2">
         <Mark />
         <span className="text-base font-semibold whitespace-nowrap">Везилка Здравје · Лекар</span>
       </div>
-      <div className="min-w-0 text-sm leading-tight">
-        <div className="font-medium">{doctorName || 'Матичен лекар'}</div>
-        {practice && <div className="truncate text-xs text-ink-soft">{practice}</div>}
-      </div>
+      <div className="min-w-0 truncate text-sm font-medium" title={practice || undefined}>{doctorName || 'Матичен лекар'}</div>
       <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="inline-flex items-center gap-1.5 text-sm text-ink-soft" role="status">
+        <span className="inline-flex items-center px-1" role="status" title={connected ? 'Во живо' : 'Нема врска во живо'}>
           <span className={`h-2 w-2 rounded-full ${connected ? 'bg-ok' : 'bg-caution'}`} aria-hidden="true" />
-          {connected ? 'Во живо' : 'Нема врска во живо'}
+          <span className="sr-only">{connected ? 'Во живо' : 'Нема врска во живо'}</span>
         </span>
         <Toggle checked={sound} onChange={onSound} label="Звук" />
-        <Toggle checked={projector} onChange={onProjector} label="Режим за проектор" />
-        <Link to="/" className="rounded-[var(--radius-control)] border border-rule px-3 py-1.5 text-sm font-medium text-stamp hover:bg-stamp-wash">
-          Апликација за пациентот
-        </Link>
+        <Toggle checked={projector} onChange={onProjector} label="Проектор" />
       </div>
     </header>
   )

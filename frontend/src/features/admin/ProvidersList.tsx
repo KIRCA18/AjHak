@@ -21,7 +21,7 @@ export function ProvidersList({ providers }: { providers: ProviderStatus[] }) {
 
   if (!providers.length) return <p className="text-sm text-ink-soft">Серверот не пријави ниеден провајдер.</p>
   return (
-    <ul className="divide-y divide-rule rounded-[var(--radius-control)] border border-rule bg-sheet">
+    <ul className="rounded-[var(--radius-control)] border border-rule bg-sheet py-1">
       {providers.map(p => {
         const r = pings[p.name]
         return (

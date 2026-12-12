@@ -48,7 +48,7 @@ export function TopNav() {
 export function TabBar() {
   const keep = useKeepSearch()
   return (
-    <nav aria-label="Делови" className="grid grid-cols-5 border-t border-rule bg-sheet pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Делови" className="grid grid-cols-5 bg-sheet pb-[env(safe-area-inset-bottom)]">
       {SECTIONS.map(s => (
         <NavLink key={s.to} to={s.to + keep} end={s.to === '/'}
           className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] ${isActive ? 'font-medium text-stamp' : 'text-ink-soft'}`}>

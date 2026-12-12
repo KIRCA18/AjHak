@@ -34,16 +34,15 @@ export function DemoPrompts({ notify }: { notify: Notify }) {
   if (!items) return <p className="text-sm text-ink-soft">Се вчитуваат прашањата…</p>
   return (
     <>
-      {offline && <p className="mb-2 text-xs text-ink-soft">Серверот не одговара, па се прикажани зачуваните прашања.</p>}
       <ul className="grid gap-1.5">
         {items.map(s => (
           <li key={s.id}>
             <button
               type="button"
               onClick={() => ask(s)}
+              title={offline ? 'Серверот не одговара: зачувано прашање' : undefined}
               className="grid w-full rounded-[var(--radius-control)] border border-rule bg-sheet px-3 py-2 text-left hover:border-stamp/40 hover:bg-stamp-wash"
             >
-              <span className="text-xs font-medium text-ink-soft">{s.label}</span>
               <span className="font-serif text-[0.95rem] leading-snug">{s.prompt}</span>
             </button>
           </li>

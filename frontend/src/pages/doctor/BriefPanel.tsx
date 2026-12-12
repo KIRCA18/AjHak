@@ -31,8 +31,8 @@ function StatsReadout({ s }: { s: Brief['stats'] }) {
             <span className="tabular">{g.hyperEvents}</span> хипер епизоди
           </td>
         </tr>
-        <tr className="border-t border-rule/60"><th scope="row">Притисок</th><td className="tabular">{bp}</td></tr>
-        <tr className="border-t border-rule/60"><th scope="row">Тежина</th><td>{weight}</td></tr>
+        <tr><th scope="row">Притисок</th><td className="tabular">{bp}</td></tr>
+        <tr><th scope="row">Тежина</th><td>{weight}</td></tr>
       </tbody>
     </table>
   )
@@ -58,9 +58,8 @@ export function BriefPanel({ onOpenDoc }: { onOpenDoc: (id: string) => void }) {
   const b = briefs[kind]
   return (
     <Panel
-      title="Извештај"
+      title={<span title={b ? `${formatDate(b.periodFrom)}–${formatDate(b.periodTo)}, составен во ${hhmm(b.generatedAt)}` : undefined}>Извештај</span>}
       id="brief-title"
-      meta={b && <>за <span className="tabular">{formatDate(b.periodFrom)}–{formatDate(b.periodTo)}</span>, составен во <span className="tabular">{hhmm(b.generatedAt)}</span></>}
       actions={
         <>
           <Tabs items={tabs} value={kind} onChange={setKind} label="Вид на извештај" />
@@ -75,23 +74,17 @@ export function BriefPanel({ onOpenDoc }: { onOpenDoc: (id: string) => void }) {
           <div className={`grid gap-4 px-5 pb-5 transition-opacity ${busy === kind ? 'opacity-50' : ''}`}>
             <StatsReadout s={b.stats} />
             <AnswerMarkdown text={b.narrative} citations={b.citations} onOpenDoc={onOpenDoc} className="text-[0.98rem]" />
-            {b.symptoms.length > 0 && (
-              <div>
-                <h3 className="text-sm font-semibold">Пријавени симптоми</h3>
-                <p className="mt-0.5 text-sm text-ink-soft">{b.symptoms.join('; ')}</p>
-              </div>
-            )}
             {b.questionsForDoctor.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold">Прашања на пациентот</h3>
-                <ul className="mt-1 space-y-1 text-sm">
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
                   {b.questionsForDoctor.map(q => (
-                    <li key={q} className="border-l-2 border-stamp/50 pl-3">{q}</li>
+                    <li key={q}>{q}</li>
                   ))}
                 </ul>
               </div>
             )}
-            <p className="text-xs text-ink-soft">Составено со {b.provider}. Проверете ги изворите пред клиничка одлука.</p>
+            <p className="text-xs text-ink-soft" title={b.provider}>Составено од асистентот. Проверете ги изворите.</p>
           </div>
         )}
       </div>
