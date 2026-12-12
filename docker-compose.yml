@@ -1,4 +1,6 @@
 # RepoRun deployment (stack team1 · workspace ajhak). Exposed through stack.yml; local dev uses docker-compose.dev.yml.
+# The backend service is named zdravje-api, not api: "web" also joins RepoRun's shared ingress network, where
+# short names like "api" can resolve to other teams' containers.
 # RepoRun rules: every service declares cpus + mem_limit (team quota 2 CPU / 2 GB), no ports/env_file/restart/networks,
 # persistent data only under ./.stack-data/. Secrets are RepoRun environment values, referenced here as ${KEY}.
 # Model settings repeat application.yml's defaults: an env var set to "" would override Spring's own default.
@@ -20,7 +22,7 @@ services:
       timeout: 5s
       retries: 30
 
-  api:
+  zdravje-api:
     build:
       context: .
       dockerfile: Dockerfile
@@ -61,5 +63,5 @@ services:
     cpus: 0.25
     mem_limit: 128m
     depends_on:
-      api:
+      zdravje-api:
         condition: service_started
