@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+@plugin "daisyui" {
+  themes: false;
+  prefix: du-;
+  exclude: rootscrollgutter;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "vezilka";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: var(--color-sheet);
+  --color-base-200: var(--color-paper);
+  --color-base-300: var(--color-rule);
+  --color-base-content: var(--color-ink);
+  --color-primary: var(--color-stamp);
+  --color-primary-content: var(--color-sheet);
+  --color-secondary: var(--color-stamp-wash);
+  --color-secondary-content: var(--color-stamp);
+  --color-accent: var(--color-thread);
+  --color-accent-content: var(--color-sheet);
+  --color-neutral: var(--color-ink);
+  --color-neutral-content: var(--color-sheet);
+  --color-info: var(--color-stamp-wash);
+  --color-info-content: var(--color-stamp);
+  --color-success: var(--color-ok);
+  --color-success-content: var(--color-sheet);
+  --color-warning: var(--color-caution);
+  --color-warning-content: var(--color-sheet);
+  --color-error: var(--color-alarm);
+  --color-error-content: var(--color-sheet);
+  --radius-selector: var(--radius-stamp);
+  --radius-field: var(--radius-control);
+  --radius-box: var(--radius-sheet);
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
 /* Design tokens — see docs/DESIGN.md. Use these, never raw hex in components. */
 @theme {
   --color-paper: #F5F7FA;

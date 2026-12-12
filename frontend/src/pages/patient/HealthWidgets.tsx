@@ -1,19 +1,13 @@
-import { useId, type ComponentType } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import type { ComponentType } from 'react'
 import { GlucoseCompact } from '../../features/glucose/GlucosePanel'
+import { HealthWidgetFrame } from './HealthWidgetFrame'
 import { VitalsWidget } from './VitalsWidget'
 
 function GlucoseWidget() {
-  const id = useId()
-  const { search } = useLocation()
   return (
-    <section aria-labelledby={`${id}-glucose`} className="rounded-[var(--radius-sheet)] bg-paper py-3">
-      <div className="mb-3 flex items-center justify-between gap-2 px-3">
-        <h2 id={`${id}-glucose`} className="text-sm font-semibold text-ink">Глукоза</h2>
-        <Link to={{ pathname: '/uredi', search }} className="flex min-h-8 items-center text-xs font-medium text-stamp hover:underline">Уреди</Link>
-      </div>
+    <HealthWidgetFrame metric="glucose" title="Глукоза">
       <GlucoseCompact />
-    </section>
+    </HealthWidgetFrame>
   )
 }
 

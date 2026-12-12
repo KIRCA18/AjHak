@@ -26,7 +26,7 @@ export function DrugSearch() {
     let alive = true
     const t = setTimeout(() => {
       api.searchMedications(term)
-        .then(r => { if (alive) { setItems(r.slice(0, 8)); setOpenList(true); setActive(-1) } })
+        .then(r => { if (alive) { setItems(r.slice(0, 8)); setActive(-1) } })
         .catch(() => { if (alive) setItems([]) })
     }, 180)
     return () => { alive = false; clearTimeout(t) }
@@ -34,10 +34,10 @@ export function DrugSearch() {
 
   const check = async (query: string) => {
     const term = query.trim()
-    if (!term) return
-    setOpenList(false); setChecking(true); setError(null)
+    if (!term || checking) return
+    setOpenList(false); setChecking(true); setError(null); setResult(null)
     try { setResult(await api.checkMedication(term)) }
-    catch { setError('Проверката не успеа. Проверете ја врската и обидете се повторно.') }
+    catch { setError('Проверете ја врската и обидете се повторно.') }
     finally { setChecking(false) }
   }
   const choose = (s: Suggestion) => { skipNext.current = true; setQ(s.brand); void check(s.brand) }
@@ -88,7 +88,12 @@ export function DrugSearch() {
       </form>
       <div className="mt-4" aria-live="polite">
         {checking && <Spinner className="text-sm text-ink-soft" label="Го проверувам лекот со вашата терапија и дијагнози…" />}
-        {error && <p role="alert" className="text-sm text-ink">{error}</p>}
+        {error && (
+          <div role="alert" className="rounded-[var(--radius-control)] border border-rule bg-paper px-4 py-3 text-sm">
+            <p className="font-semibold text-ink">Проверката е недостапна</p>
+            <p className="mt-0.5 text-ink-soft">{error}</p>
+          </div>
+        )}
         {result && !checking && <DrugCheckCard result={result} />}
       </div>
     </div>

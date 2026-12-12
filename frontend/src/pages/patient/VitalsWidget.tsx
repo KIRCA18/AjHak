@@ -1,8 +1,8 @@
-import { useId, useMemo } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useMemo } from 'react'
 import { Area, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { fmtLongDate, fmtNum, fmtTime } from '../../components/shared/format'
 import { useDeviceVitals, type DeviceVitalReading, type VitalKind } from './DeviceVitalsContext'
+import { HealthWidgetFrame } from './HealthWidgetFrame'
 
 interface Point { t: number; value: number; lower?: number; simulated: boolean }
 const dateTick = (t: number) => {
@@ -28,8 +28,6 @@ export function VitalsWidget({ kind, readings }: { kind: VitalKind; readings?: r
   const { streams } = useDeviceVitals()
   const stream = streams[kind]
   const deviceReadings = readings ?? stream.readings
-  const { search } = useLocation()
-  const id = useId()
   const title = kind === 'pulse' ? 'Пулс' : 'Крвен притисок'
   const unit = kind === 'pulse' ? 'уд./мин' : 'mmHg'
   const points = useMemo<Point[]>(() => deviceReadings.flatMap(r => {
@@ -48,21 +46,16 @@ export function VitalsWidget({ kind, readings }: { kind: VitalKind; readings?: r
   const shortWindow = latest && latest.t - points[0].t < 86400_000
 
   return (
-    <section aria-labelledby={`${id}-title`} className="min-w-0 rounded-[var(--radius-sheet)] bg-paper p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id={`${id}-title`} className="text-sm font-semibold text-ink">{title}</h2>
-        <Link to={{ pathname: '/uredi', search, hash: `#${kind}-device` }} className="flex min-h-8 items-center text-xs font-medium text-stamp hover:underline">Уреди</Link>
-      </div>
+    <HealthWidgetFrame metric={kind} title={title}>
       {latest?.simulated && !stream.running && <p className="mt-1 text-xs font-medium text-ink-soft">Пауза</p>}
       {latest ? (
         <>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-            <span className="text-xl font-semibold tabular text-ink">{value}</span>
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1"
+            title={`Последно мерење: ${fmtLongDate(new Date(latest.t))}, ${timeTick(latest.t)}`}>
+            <span className="text-2xl font-semibold leading-tight tabular text-ink">{value}</span>
             <span className="text-xs text-ink-soft">{unit}</span>
-            <time dateTime={new Date(latest.t).toISOString()} className="ml-auto text-xs tabular text-ink-soft"
-              title={`Последно мерење: ${fmtLongDate(new Date(latest.t))}, ${timeTick(latest.t)}`}>{shortWindow ? timeTick(latest.t) : dateTick(latest.t)}</time>
           </div>
-          <div className="mt-2 h-24 w-full" role="img" aria-label={`${title}: ${value} ${unit}. ${latest.simulated ? 'Синтетички податоци.' : 'Надворешен уред.'} Последни ${points.length} мерења.`}>
+          <div className="mt-2 h-20 w-full" role="img" aria-label={`${title}: ${value} ${unit}. ${latest.simulated ? 'Синтетички податоци.' : 'Надворешен уред.'} Последни ${points.length} мерења.`}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={points} margin={{ top: 6, right: 4, bottom: 0, left: 0 }}>
                 <XAxis dataKey="t" type="number" domain={xDomain} tickFormatter={shortWindow ? timeTick : dateTick} minTickGap={40}
@@ -90,11 +83,11 @@ export function VitalsWidget({ kind, readings }: { kind: VitalKind; readings?: r
       ) : (
         <div className="mt-1">
           <p className="flex items-baseline gap-1.5"><span className="text-xl tabular text-ink-soft">—</span><span className="text-xs text-ink-soft">{unit}</span></p>
-          <div className="mt-2 flex h-24 items-center justify-center rounded-[var(--radius-control)] border border-dashed border-rule px-3 text-center text-xs text-ink-soft" role="status">
+          <div className="mt-2 flex h-20 items-center justify-center rounded-[var(--radius-control)] border border-dashed border-rule px-3 text-center text-xs text-ink-soft" role="status">
             Чека мерења од уред
           </div>
         </div>
       )}
-    </section>
+    </HealthWidgetFrame>
   )
 }

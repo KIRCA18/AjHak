@@ -77,18 +77,22 @@ function Shell() {
   const layout = useLayout()
   useAskNavigation()
   return (
-    <div className="flex h-dvh min-w-0 flex-col bg-paper text-ink">
+    <div className="vz-patient-shell flex h-dvh min-w-0 flex-col bg-paper text-ink">
       <Header layout={layout} />
       {layout === 'mobile' && (
         <main className="relative min-h-0 flex-1 overflow-hidden"><Outlet /></main>
       )}
       {layout === 'desktop' && (
         <div className="grid min-h-0 flex-1 grid-cols-[232px_minmax(0,1fr)_300px]">
-          <aside aria-label="Разговори" className="vz-scroll min-h-0 overflow-y-auto bg-sheet px-3 py-3">
-            <ConversationList />
+          <aside aria-label="Разговори" className="flex min-h-0 min-w-0 flex-col overflow-x-hidden bg-ink px-4 pb-5 pt-4 text-sheet">
+            <div className="vz-scroll min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"><ConversationList inverse /></div>
+            <div className="shrink-0 space-y-1 px-2 pt-6 text-xs leading-relaxed text-paper/65">
+              <p className="text-paper/85">Конектор за Мое Здравје</p>
+              <p>Синтетички податоци</p>
+            </div>
           </aside>
           <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
-          <aside aria-label="Здравствени графици" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
+          <aside aria-label="Здравствени графици" className="vz-scroll relative min-h-0 overflow-y-auto bg-paper">
             <SidePanel />
           </aside>
         </div>
@@ -96,7 +100,7 @@ function Shell() {
       {layout === 'tablet' && (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(240px,280px)]">
           <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
-          <aside aria-label="Разговори и здравствени графици" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
+          <aside aria-label="Разговори и здравствени графици" className="vz-scroll relative min-h-0 overflow-y-auto bg-paper">
             <SidePanel withHistory />
           </aside>
         </div>

@@ -14,7 +14,7 @@ export function SidePanel({ withHistory = false }: { withHistory?: boolean }) {
   const usedFacts = profile?.facts.filter(f => activeFactIds.includes(f.id)) ?? []
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-3 p-3">
       {withHistory && (
         <details className="group rounded-[var(--radius-control)] bg-paper px-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
