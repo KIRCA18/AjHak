@@ -17,6 +17,7 @@ import { PatientDataProvider } from '../../features/records/PatientDataContext'
 import { RecordsView } from '../../features/records/RecordsView'
 import { TherapyView } from '../../features/therapy/TherapyView'
 import { DevicesView } from './DevicesView'
+import { DeviceVitalsProvider } from './DeviceVitalsContext'
 import { Header } from './Header'
 import { SidePanel } from './SidePanel'
 import { TabBar } from './nav'
@@ -47,11 +48,14 @@ function ChatRoute() {
 }
 
 function KartonRoute() {
-  const layout = useLayout()
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#rv-docs') document.getElementById('rv-docs')?.scrollIntoView({ block: 'start' })
+  }, [hash])
   return (
     <Scroll>
       <div className="mx-auto w-full max-w-3xl space-y-10 px-4 py-5 md:px-6">
-        {layout === 'mobile' && <MemoryRail />}
+        <MemoryRail />
         <RecordsView />
       </div>
     </Scroll>
@@ -84,7 +88,7 @@ function Shell() {
             <ConversationList />
           </aside>
           <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
-          <aside aria-label="Глукоза и вашиот картон" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
+          <aside aria-label="Здравствени графици" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
             <SidePanel />
           </aside>
         </div>
@@ -92,7 +96,7 @@ function Shell() {
       {layout === 'tablet' && (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(240px,280px)]">
           <main className="relative min-h-0 min-w-0 overflow-hidden"><Outlet /></main>
-          <aside aria-label="Разговори, глукоза и вашиот картон" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
+          <aside aria-label="Разговори и здравствени графици" className="vz-scroll relative min-h-0 overflow-y-auto bg-sheet">
             <SidePanel withHistory />
           </aside>
         </div>
@@ -106,6 +110,7 @@ export default function PatientApp() {
   return (
     <MockGate>
       <PatientDataProvider>
+        <DeviceVitalsProvider>
         <EmergencyProvider>
           <GlucoseProvider>
             <JournalProvider>
@@ -127,6 +132,7 @@ export default function PatientApp() {
             </JournalProvider>
           </GlucoseProvider>
         </EmergencyProvider>
+        </DeviceVitalsProvider>
       </PatientDataProvider>
     </MockGate>
   )

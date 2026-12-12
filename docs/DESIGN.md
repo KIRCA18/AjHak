@@ -58,10 +58,16 @@ Desktop patient view (≥1100 px), three columns: conversation history, the conv
 └──────────────┴─────────────────────────────────────┴─────────────────┘
 ```
 - History is kept in the browser (localStorage) with each conversation's server `conversationId`; a demo reset clears it.
-- The side panel is folding sections with a count, one-line rows, and no cards. A section holding a fact the latest
-  answer used opens by itself, so the stitch is always visible. Only glucose starts open; the record sections and
-  documents start folded. Open/closed state is remembered.
-- Tablet (768–1099 px): two columns, the conversation and the side panel; history is the panel's first section, closed.
+- The side panel contains compact health graphs from external devices: glucose, pulse (heart rate) and blood pressure.
+  Pulse and blood pressure accept device-sourced readings only, never journal measurements. While hardware integration
+  is pending, two browser-local simulated devices start with synthetic history and update every 5 seconds. Widgets have
+  no simulation badge; source metadata remains on readings and Devices identifies the data as synthetic. Devices has
+  independent pause/resume and reset controls for each feed. Sidebar widgets render from the ordered `HEALTH_WIDGETS`
+  array in `HealthWidgets.tsx`; add or reorder entries there to change the sidebar.
+  Keep up to 60 readings in memory and show the latest 14 in each graph; do not write simulation to the journal or backend.
+  External readings can replace the simulator input. Empty device feeds show a waiting state. Full records live in the record page.
+  Facts used by the latest answer appear in a closed disclosure with a visible thread stitch and source links on demand.
+- Tablet (768–1099 px): two columns, the conversation and the widgets; history is a closed disclosure above the widgets.
 - Phone: unchanged (glucose strip above the chat, bottom tab bar).
 Therapy and the journal live in their own tabs, not beside the chat.
 - **Mobile (<768px):** bottom tab bar Разговор, Картон, Терапија, Дневник, Уреди. The memory rail becomes the "Картон" tab, and a
