@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
         // Proxied calls are same-origin for the browser: drop Origin so the backend CORS
         // allow-list (CORS_ORIGINS) doesn't reject POSTs when the dev server runs on another port.

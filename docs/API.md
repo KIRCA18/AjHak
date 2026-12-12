@@ -5,7 +5,7 @@ Single source of truth. Base path `/api`. JSON uses camelCase. Timestamps are IS
 `backend/src/main/java/mk/ajhak/zdravje/api/` — change both together.
 
 Frontend base URL: `import.meta.env.VITE_API_BASE` (e.g. `https://zdravje-api.onrender.com`), empty = same origin
-(Vite dev proxy forwards `/api` to `http://localhost:8080`). CORS is open for the configured frontend origin.
+(Vite dev proxy forwards `/api` to `http://localhost:8081`). CORS is open for the configured frontend origin.
 
 ## Types
 
