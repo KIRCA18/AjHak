@@ -1,5 +1,5 @@
 import type {
-  Brief, ChatAnswer, ChatMeta, ChatSummary, ChatMode, Citation, ClinicalDocument, DoctorAlert, DocumentSummary, DrugCheckResult,
+  Brief, ChatAnswer, ChatMeta, ConversationSummary, StoredConversation, ChatSummary, ChatMode, Citation, ClinicalDocument, DoctorAlert, DocumentSummary, DrugCheckResult,
   EmergencyPayload, EvalReport, GlucoseReading, Insight, JournalEntry, JournalKind, LiveEventMap, Measurements,
   PanelPatient, PatientProfile, ProviderStatus, RoutesConfig, Scenario, ValidationReport, WeeklyActivity,
 } from './types'
@@ -43,6 +43,11 @@ export const api = {
     const fd = new FormData(); fd.append('file', file)
     return req<{ document: ClinicalDocument; extractedText: string; provider: string }>('/api/documents/ocr', { method: 'POST', body: fd })
   },
+
+  conversations: () => req<ConversationSummary[]>('/api/conversations'),
+  conversation: (id: string) => req<StoredConversation>(`/api/conversations/${encodeURIComponent(id)}`),
+  deleteConversation: (id: string) => req<{ ok: boolean }>(`/api/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  clearConversations: () => req<{ ok: boolean }>('/api/conversations', { method: 'DELETE' }),
 
   searchMedications: (q: string) => req<{ id: string; brand: string; form: string }[]>(`/api/medications?q=${encodeURIComponent(q)}`),
   checkMedication: (query: string) => req<DrugCheckResult>('/api/medications/check', json('POST', { query })),

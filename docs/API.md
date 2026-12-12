@@ -86,6 +86,11 @@ interface Brief { id: string; kind: "previsit"|"weekly"; generatedAt: string; pe
 | GET | `/api/documents/{id}` | `ClinicalDocument` |
 | POST | `/api/documents/ocr` | multipart `file` (image) → `{ document: ClinicalDocument, extractedText: string, provider: string }` — new doc (`origin:"ocr"`, `type:"scan"`, typeLabel "Скениран наод", id `U1`…) is indexed and becomes citable |
 
+**Identity rule (deterministic):** the OCR text's labelled patient name (`Пациент:`, `Пациентка:`, `Име и презиме:`, `Patient:` …,
+Latin or Cyrillic) is compared with the record. Another patient's name → `422 { error: "Документот е на име „…“, а не на ваше име…" }`
+and nothing is stored. No name → stored. Stored uploads that name another patient are deleted at startup. The upload's `date` is the
+first plausible date written on the document (not a birth date), else today.
+
 ## Medications
 | Method | Path | Response |
 |---|---|---|
@@ -109,6 +114,27 @@ Response: `text/event-stream`. Frontend must use `fetch` + stream reader (not `E
 | `done` | `{}` | stream end |
 
 When the red-flag rules short-circuit, `meta`/`final` carry `provider: "rules"`, `model: "redflags"`. The frontend shows "Безбедносни правила" instead of a model name.
+
+**Context.** The server owns conversations (Postgres `chat_conversations` / `chat_turns`). For every grounded question it loads
+the last `app.chat.max-history-turns` (6) turns of `conversationId`, capped at 8000 characters with the oldest dropped first. Record
+facts and document excerpts are rebuilt fresh every turn and never come from history. Context survives restarts, redeploys and
+replicas. A missing or malformed `conversationId` (not `[A-Za-z0-9_-]{1,64}`) starts a new conversation. Baseline mode has no memory.
+If the database is unreachable, an in-process copy is used. Demo reset clears all conversations.
+
+**Retrieval rules (grounded):** questions about the latest results (`последен`, `најнов` …) always cite the record's newest lab
+panel first. A photographed scan never counts as a lab panel. An answer may cite only retrieved documents or the patient's own
+record documents (seed), never an upload that was not retrieved. Uploads are marked in the prompt as "прикачен од пациентот".
+
+### Conversations
+| Method | Path | Response |
+|---|---|---|
+| GET | `/api/conversations` | `{ id, title, updatedAt, turns: number }[]`, newest first (`[]` without a database) |
+| GET | `/api/conversations/{id}` | `{ id, title, updatedAt, turns: { question, text, answer: ChatAnswer \| null, ts }[] }` or 404 |
+| DELETE | `/api/conversations/{id}` | `{ ok: true }` |
+| DELETE | `/api/conversations` | `{ ok: true }`: "clear history" in the patient app |
+
+The patient app keeps a display copy in `localStorage` (`vz.chat.v1`). It adds server conversations it does not have to the
+list, and loads the server transcript when it has more turns than the browser's copy.
 
 Side-by-side comparison: frontend fires two parallel requests, `mode:"baseline"` (same model, no memory, no guardrails,
 no triage) and `mode:"grounded"`.

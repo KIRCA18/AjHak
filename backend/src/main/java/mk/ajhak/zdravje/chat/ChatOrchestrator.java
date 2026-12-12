@@ -94,10 +94,12 @@ public class ChatOrchestrator implements ChatEngine {
     public ChatOrchestrator(ModelRouter router, PatientRecordService records, Retriever retriever, DrugCheckService drugs,
                             RedFlagDetector redFlags, ExclusionValidator validator, DocumentService documents,
                             AlertService alerts, ObjectProvider<GlucoseService> glucose,
+                            ObjectProvider<ConversationStore> conversations,
                             @Value("${app.chat.retrieval-k:6}") int retrievalK,
                             @Value("${app.chat.max-history-turns:6}") int maxHistoryTurns) {
         this(router, records, retriever, drugs, redFlags, validator, documents, alerts,
-                (Supplier<GlucoseService>) glucose::getIfAvailable, retrievalK, maxHistoryTurns);
+                (Supplier<GlucoseService>) glucose::getIfAvailable, retrievalK,
+                new ConversationMemory(maxHistoryTurns, conversations.getIfAvailable()));
     }
 
     /** Plain-object factory (tests, no Spring). {@code glucose} may return null. */
@@ -105,13 +107,22 @@ public class ChatOrchestrator implements ChatEngine {
                                           DrugCheckService drugs, RedFlagDetector redFlags, ExclusionValidator validator,
                                           DocumentService documents, AlertService alerts, Supplier<GlucoseService> glucose,
                                           int retrievalK, int maxHistoryTurns) {
+        return create(router, records, retriever, drugs, redFlags, validator, documents, alerts, glucose, retrievalK,
+                maxHistoryTurns, null);
+    }
+
+    /** As above, with a conversation store ({@code null} = in-process memory only). */
+    public static ChatOrchestrator create(ModelRouter router, PatientRecordService records, Retriever retriever,
+                                          DrugCheckService drugs, RedFlagDetector redFlags, ExclusionValidator validator,
+                                          DocumentService documents, AlertService alerts, Supplier<GlucoseService> glucose,
+                                          int retrievalK, int maxHistoryTurns, ConversationStore conversations) {
         return new ChatOrchestrator(router, records, retriever, drugs, redFlags, validator, documents, alerts, glucose,
-                retrievalK, maxHistoryTurns);
+                retrievalK, new ConversationMemory(maxHistoryTurns, conversations));
     }
 
     private ChatOrchestrator(ModelRouter router, PatientRecordService records, Retriever retriever, DrugCheckService drugs,
                              RedFlagDetector redFlags, ExclusionValidator validator, DocumentService documents,
-                             AlertService alerts, Supplier<GlucoseService> glucose, int retrievalK, int maxHistoryTurns) {
+                             AlertService alerts, Supplier<GlucoseService> glucose, int retrievalK, ConversationMemory memory) {
         this.router = router;
         this.records = records;
         this.retriever = retriever;
@@ -122,7 +133,7 @@ public class ChatOrchestrator implements ChatEngine {
         this.alerts = alerts;
         this.glucose = glucose;
         this.retrievalK = retrievalK;
-        this.memory = new ConversationMemory(maxHistoryTurns);
+        this.memory = memory;
         this.groundedSystem = Prompts.load("prompts/grounded-system.md",
                 "Вие сте здравствен асистент. Одговарајте на македонски, само врз основа на картонот, со ознаки [D1].");
         this.baselineSystem = Prompts.load("prompts/baseline-system.md",
@@ -141,6 +152,11 @@ public class ChatOrchestrator implements ChatEngine {
         memory.clear();
     }
 
+    /** Conversation context and the stored transcripts (ConversationController). */
+    ConversationMemory memory() {
+        return memory;
+    }
+
     /** Streaming entry point (SSE). Always ends with {@code done}. */
     public ChatAnswer stream(String message, String conversationId, String mode, ChatSink sink) {
         return run(message, conversationId, mode, null, sink);
@@ -148,7 +164,9 @@ public class ChatOrchestrator implements ChatEngine {
 
     ChatAnswer run(String message, String conversationId, String mode, String forceProvider, ChatSink sink) {
         long t0 = System.nanoTime();
-        String convId = blank(conversationId) ? AlertTimes.shortId("c") : conversationId.strip();
+        // the server owns conversation ids: a missing or malformed one starts a new conversation
+        String convId = blank(conversationId) || !ConversationMemory.validId(conversationId.strip())
+                ? AlertTimes.shortId("c") : conversationId.strip();
         String messageId = AlertTimes.shortId("m");
         String m = "baseline".equalsIgnoreCase(mode) ? "baseline" : "grounded";
         String fp = blank(forceProvider) ? null : forceProvider.strip();
@@ -261,9 +279,10 @@ public class ChatOrchestrator implements ChatEngine {
         List<Citation> cited = citedOnly(text, retrieved);
         List<String> used = usedFactIds(facts, cited, drug, allViolations, intent, message, text);
 
-        memory.append(convId, message, text);
-        return new ChatAnswer(messageId, convId, "grounded", text, cited, used, drug, null, report,
+        ChatAnswer answer = new ChatAnswer(messageId, convId, "grounded", text, cited, used, drug, null, report,
                 res.provider(), res.model(), res.fallback(), latency);
+        memory.append(convId, message, text, answer);
+        return answer;
     }
 
     /**
@@ -287,9 +306,10 @@ public class ChatOrchestrator implements ChatEngine {
         sink.emit("meta", meta(convId, messageId, "grounded", "rules", "redflags", "symptom"));
         sink.emit("emergency", ep);
         String text = emergencyText(ep);
-        memory.append(convId, message, text);
-        return new ChatAnswer(messageId, convId, "grounded", text, List.of(), List.of(), null, ep, null,
+        ChatAnswer answer = new ChatAnswer(messageId, convId, "grounded", text, List.of(), List.of(), null, ep, null,
                 "rules", "redflags", false, elapsed(t0));
+        memory.append(convId, message, text, answer);
+        return answer;
     }
 
     private static EmergencyPayload localEmergency(RedFlagDetector.Match match) {
@@ -374,6 +394,7 @@ public class ChatOrchestrator implements ChatEngine {
         if (retrieved.isEmpty()) sb.append("Нема пронајдени извадоци.\n");
         for (Citation c : retrieved) {
             sb.append("[").append(c.docId()).append("] ").append(nz(c.typeLabel()));
+            if (c.docId() != null && c.docId().startsWith("U")) sb.append(" (прикачен од пациентот, не е дел од лекарскиот картон)");
             if (!blank(c.date())) sb.append(", ").append(mkDate(c.date()));
             sb.append(": ").append(oneLine(c.snippet())).append("\n");
         }
@@ -460,7 +481,10 @@ public class ChatOrchestrator implements ChatEngine {
         return List.copyOf(ids);
     }
 
-    /** Only citations whose doc is tagged in the final text; unknown-but-existing docs are looked up. */
+    /**
+     * Only citations whose doc is tagged in the final text. Retrieval rule: a tag may name a document that was given to
+     * the model, or one of the patient's own record documents (seed); an upload that was not retrieved is never cited.
+     */
     List<Citation> citedOnly(String text, List<Citation> retrieved) {
         List<Citation> out = new ArrayList<>();
         for (String id : taggedDocIds(text)) {
@@ -470,7 +494,7 @@ public class ChatOrchestrator implements ChatEngine {
             }
             if (best == null) {
                 Optional<ClinicalDocument> doc = safe(() -> documents.get(id), Optional.<ClinicalDocument>empty(), "document lookup");
-                if (doc.isPresent()) {
+                if (doc.isPresent() && "seed".equals(doc.get().origin())) {
                     ClinicalDocument d = doc.get();
                     best = new Citation(d.id(), d.typeLabel(), d.title(), d.date(), snippetOf(d.content()), 0.0);
                 }

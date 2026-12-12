@@ -42,11 +42,14 @@ public class JdbcDocumentService implements DocumentService {
     private final NamedParameterJdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final ChunkEmbedder embedder;
+    private final PatientRecordService records;
 
-    public JdbcDocumentService(NamedParameterJdbcTemplate jdbc, TransactionTemplate tx, ChunkEmbedder embedder) {
+    public JdbcDocumentService(NamedParameterJdbcTemplate jdbc, TransactionTemplate tx, ChunkEmbedder embedder,
+                               PatientRecordService records) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.embedder = embedder;
+        this.records = records;
     }
 
     // ------------------------------------------------------------------ ingest
@@ -58,6 +61,12 @@ public class JdbcDocumentService implements DocumentService {
             log.info("Ingested {} seed documents", n);
         } catch (Exception e) {
             log.error("Seed document ingest failed: {}", e.toString(), e);
+        }
+        try {
+            int removed = removeForeignUploads();
+            if (removed > 0) log.warn("Removed {} uploaded document(s) written for another patient", removed);
+        } catch (Exception e) {
+            log.error("Upload identity sweep failed: {}", e.toString(), e);
         }
         embedder.embedPendingAsync();
     }
@@ -86,6 +95,20 @@ public class JdbcDocumentService implements DocumentService {
             for (ClinicalDocument d : docs) upsert(d);
         });
         return docs.size();
+    }
+
+    /**
+     * Identity rule for documents stored before the upload check existed: an upload that names another patient is
+     * deleted (chunks cascade), so retrieval can never put someone else's findings into this patient's answers.
+     */
+    public int removeForeignUploads() {
+        String name = records.profile().fullName();
+        List<String> foreign = new ArrayList<>();
+        jdbc.query("select id, content from documents where origin <> 'seed'", new MapSqlParameterSource(), rs -> {
+            if (PatientIdentity.check(name, rs.getString("content")).foreign()) foreign.add(rs.getString("id"));
+        });
+        if (foreign.isEmpty()) return 0;
+        return jdbc.update("delete from documents where id in (:ids)", new MapSqlParameterSource("ids", foreign));
     }
 
     static ClinicalDocument fromMarkdown(String raw, String filename) {

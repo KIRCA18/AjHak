@@ -42,6 +42,10 @@ public class HybridRetriever implements Retriever {
     /** Stems that mean "latest results" → boost lab documents by recency. */
     static final Set<String> LAB_CUES = Set.of("посл", "нов", "наод", "резул", "анал", "лабор", "скор", "крв");
 
+    /** "the latest / newest / most recent …" → the newest lab panel of the record answers, not a random match. */
+    static final java.util.regex.Pattern LATEST = java.util.regex.Pattern.compile(
+            "(послед|најнов|скореш|актуел|нов[иоа]т?(\\s|$)|latest|last)", java.util.regex.Pattern.UNICODE_CASE | java.util.regex.Pattern.CASE_INSENSITIVE);
+
     private final NamedParameterJdbcTemplate jdbc;
     private final ChunkEmbedder embedder;
 
@@ -94,11 +98,17 @@ public class HybridRetriever implements Retriever {
 
         boolean labQuery = stems.stream().anyMatch(LAB_CUES::contains);
         if (labQuery) {
+            // lab panels of the record (seed), newest first; a photographed scan is never ranked as "the latest panel"
             List<String> labs = jdbc.queryForList(
-                    "select id from documents where type = 'lab' order by date desc nulls last, created_at desc",
+                    "select id from documents where type = 'lab' and origin = 'seed' order by date desc nulls last, id desc",
                     new MapSqlParameterSource(), String.class);
             for (int i = 0; i < labs.size(); i++) {
                 docScore.merge(labs.get(i), 0.01 / (1 + i), Double::sum);
+            }
+            if (!labs.isEmpty() && LATEST.matcher(query).find()) {
+                // retrieval rule: "the latest findings" always cites the newest panel first
+                double top = docScore.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
+                docScore.put(labs.getFirst(), top + 0.01);
             }
         }
         if (docScore.isEmpty()) return List.of();

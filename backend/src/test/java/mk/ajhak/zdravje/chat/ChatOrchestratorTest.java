@@ -138,6 +138,49 @@ class ChatOrchestratorTest {
     }
 
     @Test
+    void anUploadThatWasNotRetrievedIsNeverCited() {
+        router.streamAnswers.add("HbA1c е 6,2 % [U5]. Претходно 8,1 % [D6].");
+        ChatAnswer a = chat.run("Што вели последниот наод од крв?", null, "grounded", null, new RecordingSink());
+        assertEquals(List.of("D6"), a.citations().stream().map(Citation::docId).toList());
+    }
+
+    @Test
+    void contextComesFromTheStoreAndSurvivesARestart() {
+        MapConversationStore store = new MapConversationStore();
+        ChatOrchestrator first = ChatOrchestrator.create(router, new FakeRecords(), retriever, new FakeDrugs(), redFlags,
+                new FakeValidator(), new FakeDocs(), alerts, () -> null, 6, 6, store);
+        first.answer("Објасни го наодот", "c-keep", "grounded", null);
+        first.answer("А што значи тоа?", "c-keep", "grounded", null);
+
+        ChatOrchestrator afterRestart = ChatOrchestrator.create(router, new FakeRecords(), retriever, new FakeDrugs(), redFlags,
+                new FakeValidator(), new FakeDocs(), alerts, () -> null, 6, 6, store);
+        afterRestart.answer("И што да правам?", "c-keep", "grounded", null);
+        assertEquals(5, router.calls.get(2).request().messages().size(), "two stored turns + the new question");
+        assertEquals("Објасни го наодот", router.calls.get(2).request().messages().get(0).content());
+        assertNotNull(store.turns.get("c-keep").get(0).answer(), "the shown answer is stored for the UI");
+    }
+
+    @Test
+    void aMalformedConversationIdStartsANewConversation() {
+        ChatAnswer a = chat.answer("Објасни го наодот", "../../etc' or 1=1", "grounded", null);
+        assertNotEquals("../../etc' or 1=1", a.conversationId());
+        assertTrue(ConversationMemory.validId(a.conversationId()));
+    }
+
+    @Test
+    void historyIsCutToTheCharacterBudgetKeepingTheNewestTurn() {
+        String big = "а".repeat(ConversationMemory.MAX_HISTORY_CHARS / 2);
+        var msgs = new java.util.ArrayList<mk.ajhak.zdravje.ai.LlmMessage>();
+        for (int i = 0; i < 4; i++) {
+            msgs.add(mk.ajhak.zdravje.ai.LlmMessage.user("q" + i));
+            msgs.add(mk.ajhak.zdravje.ai.LlmMessage.assistant(big));
+        }
+        var kept = ConversationMemory.budget(msgs);
+        assertEquals(2, kept.size());
+        assertEquals("q3", kept.get(0).content());
+    }
+
+    @Test
     void tagParsingHandlesGroupedTags() {
         assertEquals(List.of("D4", "D6", "U1"), ChatOrchestrator.taggedDocIds("а [D4, D6] б [U1] в [D4]"));
     }

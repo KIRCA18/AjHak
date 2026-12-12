@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { streamChat } from '../../api/client'
-import type { ChatAnswer, ChatMeta, Citation, DrugCheckResult, EmergencyPayload, Insight, ValidationReport } from '../../api/types'
+import { api, streamChat } from '../../api/client'
+import type { ChatAnswer, ChatMeta, Citation, DrugCheckResult, EmergencyPayload, Insight, StoredConversation, ValidationReport } from '../../api/types'
 import { useLive } from '../../lib/useLive'
 import { useEmergency } from '../emergency/EmergencyContext'
 
@@ -15,7 +15,10 @@ export interface AssistantMsg {
 export interface InsightMsg { kind: 'insight'; id: string; insight: Insight }
 export type ChatMsg = UserMsg | AssistantMsg | InsightMsg
 
-/** One past or current conversation, kept in this browser. `serverId` lets the backend continue it. */
+/**
+ * One past or current conversation. The server owns the transcript (`serverId`) and builds the model's context from it;
+ * this browser keeps a display copy so the list and the last answers show instantly and offline.
+ */
 export interface Conversation { id: string; title: string; updatedAt: number; serverId?: string; messages: ChatMsg[] }
 
 interface ChatApi {
@@ -63,6 +66,22 @@ const titleOf = (list: ChatMsg[]) => {
   return first.length > 60 ? `${first.slice(0, 57).trimEnd()}…` : first
 }
 
+/** Rebuilds the chat from the server's transcript (another device, or a browser whose copy was cleared). */
+function fromServer(conv: StoredConversation): ChatMsg[] {
+  const out: ChatMsg[] = []
+  for (const t of conv.turns) {
+    const a = t.answer
+    out.push({ kind: 'user', id: nid('u'), text: t.question })
+    out.push({
+      ...blankAnswer(nid('a'), t.question), status: 'done', text: t.text, final: a,
+      citations: a?.citations ?? [], usedFactIds: a?.usedFactIds ?? [], drugCheck: a?.drugCheck ?? null,
+      validation: a?.validation ?? null, emergency: a?.emergency ?? null,
+      meta: a ? { conversationId: conv.id, messageId: a.messageId, mode: a.mode, provider: a.provider, model: a.model, intent: 'general' } : null,
+    })
+  }
+  return out
+}
+
 const blankAnswer = (id: string, prompt: string): AssistantMsg => ({
   kind: 'assistant', id, prompt, status: 'thinking', text: '', citations: [], usedFactIds: [],
   drugCheck: null, validation: null, emergency: null, meta: null, final: null, error: null,
@@ -76,7 +95,25 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const touched = useRef(0)
   const conversationId = useRef<string | undefined>(undefined)
   const abort = useRef<AbortController | null>(null)
+  /** Bumped on every send/switch, so a late server load never overwrites a newer state. */
+  const epoch = useRef(0)
   const { raise } = useEmergency()
+
+  // Conversations stored on the server but not in this browser (another device, cleared storage) join the list.
+  useEffect(() => {
+    let live = true
+    api.conversations().then(list => {
+      if (!live || !list.length) return
+      setSaved(prev => {
+        const known = new Set(prev.map(c => c.serverId).filter(Boolean))
+        const added: Conversation[] = list.filter(s => !known.has(s.id)).map(s => ({
+          id: `srv-${s.id}`, title: s.title, updatedAt: Date.parse(s.updatedAt) || Date.now(), serverId: s.id, messages: [],
+        }))
+        return added.length ? [...prev, ...added].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_SAVED) : prev
+      })
+    }).catch(() => { /* offline or no database: the browser copy is enough */ })
+    return () => { live = false }
+  }, [])
 
   const patch = useCallback((id: string, p: Partial<AssistantMsg> | ((m: AssistantMsg) => Partial<AssistantMsg>)) => {
     setMessages(list => list.map(m => m.kind === 'assistant' && m.id === id ? { ...m, ...(typeof p === 'function' ? p(m) : p) } : m))
@@ -121,6 +158,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const t = text.trim()
     if (!t || abort.current) return
     const aid = nid('a')
+    epoch.current++
     touched.current = Date.now()
     setMessages(list => [...list, { kind: 'user', id: nid('u'), text: t }, blankAnswer(aid, t)])
     void run(aid, t)
@@ -179,6 +217,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [])
   const clearHistory = useCallback(() => {
     stop()
+    epoch.current++
+    api.clearConversations().catch(() => { /* server copy is cleared by the next demo reset */ })
     conversationId.current = undefined
     touched.current = 0
     setMessages([])
@@ -189,10 +229,17 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const c = saved.find(x => x.id === id)
     if (!c || id === currentId) return
     stop()
+    const my = ++epoch.current
     conversationId.current = c.serverId
     touched.current = 0
     setCurrentId(c.id)
     setMessages(settle(c.messages))
+    if (!c.serverId) return
+    // the server's transcript wins when it has more turns than this browser's copy
+    const localTurns = c.messages.filter(m => m.kind === 'user').length
+    api.conversation(c.serverId).then(conv => {
+      if (epoch.current === my && conv.turns.length > localTurns) setMessages(fromServer(conv))
+    }).catch(() => { /* keep the browser copy */ })
   }, [saved, currentId])
   useEffect(() => () => abort.current?.abort(), [])
 

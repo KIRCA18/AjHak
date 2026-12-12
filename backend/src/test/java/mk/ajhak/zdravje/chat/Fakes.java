@@ -12,6 +12,7 @@ import mk.ajhak.zdravje.ai.ModelRouter;
 import mk.ajhak.zdravje.ai.Route;
 import mk.ajhak.zdravje.alerts.AlertService;
 import mk.ajhak.zdravje.alerts.DefaultAlertService;
+import mk.ajhak.zdravje.api.ChatAnswer;
 import mk.ajhak.zdravje.api.Citation;
 import mk.ajhak.zdravje.api.ClinicalDocument;
 import mk.ajhak.zdravje.api.DoctorAlert;
@@ -138,12 +139,30 @@ final class Fakes {
     static final class FakeDocs implements DocumentService {
         @Override public List<DocumentSummary> list() { return List.of(); }
         @Override public Optional<ClinicalDocument> get(String id) {
+            if (id.equals("U5")) return Optional.of(new ClinicalDocument("U5", "scan", "Скениран наод", "Скениран документ",
+                    "2026-12-12", null, null, "ocr", "Пациент: Марко Николовски\nHbA1c 6.2 %"));
             if (!id.equals("D9")) return Optional.empty();
             return Optional.of(new ClinicalDocument("D9", "specialist", "Специјалистички извештај", "Нефрологија",
                     "2026-09-01", "КЦ", "д-р", "seed", "# Нефролошки извештај\neGFR 52 ml/min."));
         }
         @Override public ClinicalDocument addOcrDocument(String t, String tl, String d, String c) { throw new UnsupportedOperationException(); }
         @Override public void resetUploads() {}
+    }
+
+    /** ConversationStore in a map: survives a new ChatOrchestrator, like Postgres survives a restart. */
+    static final class MapConversationStore implements ConversationStore {
+        final java.util.Map<String, List<Turn>> turns = new java.util.LinkedHashMap<>();
+        @Override public List<Turn> recent(String id, int max) {
+            List<Turn> t = turns.getOrDefault(id, List.of());
+            return List.copyOf(t.subList(Math.max(0, t.size() - max), t.size()));
+        }
+        @Override public void append(String id, String q, String text, ChatAnswer a) {
+            turns.computeIfAbsent(id, k -> new ArrayList<>()).add(new Turn(q, text, a, "2026-12-12T20:00:00+01:00"));
+        }
+        @Override public List<Summary> list(int limit) { return List.of(); }
+        @Override public Optional<Conversation> get(String id) { return Optional.empty(); }
+        @Override public boolean delete(String id) { return turns.remove(id) != null; }
+        @Override public void clear() { turns.clear(); }
     }
 
     static final class FakeAlerts implements AlertService {

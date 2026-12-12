@@ -89,6 +89,10 @@ export interface ChatAnswer {
   usedFactIds: string[]; drugCheck: DrugCheckResult | null; emergency: EmergencyPayload | null
   validation: ValidationReport | null; provider: string; model: string; fallback: boolean; latencyMs: number
 }
+/** A stored conversation turn (GET /api/conversations/{id}); `answer` is null for turns saved without one. */
+export interface ConversationTurn { question: string; text: string; answer: ChatAnswer | null; ts: string }
+export interface ConversationSummary { id: string; title: string; updatedAt: string; turns: number }
+export interface StoredConversation { id: string; title: string; updatedAt: string; turns: ConversationTurn[] }
 export interface ChatMeta {
   conversationId: string; messageId: string; mode: ChatMode; provider: string; model: string
   intent: 'drug' | 'record' | 'symptom' | 'lifestyle' | 'general'
