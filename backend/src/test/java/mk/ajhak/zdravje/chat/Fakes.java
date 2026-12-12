@@ -107,7 +107,9 @@ final class Fakes {
                     List.of(new DrugCheckResult.Alternative("panadol", "Панадол", "Прашајте фармацевт.")),
                     new DrugCheckResult.Graph(List.of(), List.of()));
         }
-        @Override public List<ProductHit> search(String prefix) { return List.of(); }
+        @Override public List<ProductHit> search(String prefix) {
+            return List.of(new ProductHit("brufen", "Бруфен", "таблети 400 mg"), new ProductHit("panadol", "Панадол", "таблети 500 mg"));
+        }
     }
 
     static final class FakeRedFlags implements RedFlagDetector {

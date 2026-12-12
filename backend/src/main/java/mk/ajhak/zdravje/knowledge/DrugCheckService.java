@@ -10,5 +10,7 @@ public interface DrugCheckService {
     Optional<String> detectMention(String text);
     DrugCheckResult check(String query);
     List<ProductHit> search(String prefix);
+    /** Every product in the graph (the closed list an AI resolver may choose from). */
+    default List<ProductHit> catalogue() { return search(""); }
     record ProductHit(String id, String brand, String form) {}
 }

@@ -181,6 +181,53 @@ class ChatOrchestratorTest {
     }
 
     @Test
+    void whichPillsForAHeadacheChecksEveryPainRelieverWithoutAskingTheModelToChoose() {
+        RecordingSink sink = new RecordingSink();
+        chat.run("Кои апчиња за главоболка можам да земам?", null, "grounded", null, sink);
+        assertNotNull(sink.first("drug_check"), "a checked card, not a free answer");
+        assertTrue(router.calls.stream().noneMatch(c -> c.route() == Route.INTENT), "pain options are rules, not AI");
+        assertTrue(router.calls.get(0).request().system().contains("ЛЕКОВИ ПРОТИВ БОЛКА"));
+    }
+
+    @Test
+    void abdominalPainIsNeverAnsweredWithAPainkillerCard() {
+        RecordingSink sink = new RecordingSink();
+        chat.run("Ме боли стомакот долу десно, што да правам?", null, "grounded", null, sink);
+        assertNull(sink.first("drug_check"));
+        assertFalse(DrugResolver.asksForPainRelief("Болка во градите, кое апче?"));
+        assertFalse(DrugResolver.asksForPainRelief("Дали главоболката е од притисокот?"));
+        assertTrue(DrugResolver.asksForPainRelief("Што да земам против главоболка?"));
+    }
+
+    @Test
+    void aMisspelledDrugIsRecognisedByTheModelAndDecidedByTheRules() {
+        router.completeAnswers.add("{\"id\": \"brufen\"}");
+        RecordingSink sink = new RecordingSink();
+        chat.run("Може ли да пијам брфн апче?", null, "grounded", null, sink);
+        assertEquals(Route.INTENT, router.calls.get(0).route());
+        assertNotNull(sink.first("drug_check"));
+        assertTrue(router.calls.get(1).request().system().contains("Претпоставувам дека мислите на Бруфен"));
+    }
+
+    @Test
+    void obviousTyposAreMatchedWithoutAModel() {
+        RecordingSink sink = new RecordingSink();
+        chat.run("Може ли да пијам бруфн?", null, "grounded", null, sink);
+        assertNotNull(sink.first("drug_check"));
+        assertTrue(router.calls.stream().noneMatch(c -> c.route() == Route.INTENT));
+        assertEquals(1, DrugResolver.distance("нурофн", "нурофен"));
+        assertEquals(1, DrugResolver.distance("бурфен", "бруфен"));
+    }
+
+    @Test
+    void anIdOutsideTheCatalogueIsIgnored() {
+        router.completeAnswers.add("{\"id\": \"viagra\"}");
+        RecordingSink sink = new RecordingSink();
+        chat.run("Може ли розевото апче?", null, "grounded", null, sink);
+        assertNull(sink.first("drug_check"));
+    }
+
+    @Test
     void tagParsingHandlesGroupedTags() {
         assertEquals(List.of("D4", "D6", "U1"), ChatOrchestrator.taggedDocIds("а [D4, D6] б [U1] в [D4]"));
     }

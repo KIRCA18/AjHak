@@ -205,8 +205,10 @@ public class ChatOrchestrator implements ChatEngine {
         Optional<RedFlagDetector.Match> flag = safe(() -> redFlags.detect(message), Optional.empty(), "red-flag detection");
         if (flag.isPresent()) return emergency(flag.get(), message, convId, messageId, fp, sink, t0);
 
-        // b. intent (deterministic)
-        String productId = safe(() -> drugs.detectMention(message), Optional.<String>empty(), "drug mention").orElse(null);
+        // b. which medicine (rules first; the model only recognises typos and descriptions from the closed catalogue)
+        List<Fact> facts = safe(records::facts, List.<Fact>of(), "facts");
+        DrugResolver.Resolution which = resolveDrug(message, facts, fp);
+        String productId = which == null ? null : which.productId();
         String intent = Intents.classify(message, productId != null);
         String provider = fp != null ? fp : safe(() -> router.providerFor(Route.CHAT), "unknown", "provider lookup");
         sink.emit("meta", meta(convId, messageId, "grounded", provider, modelOf(Route.CHAT, fp), intent));
@@ -215,6 +217,7 @@ public class ChatOrchestrator implements ChatEngine {
         DrugCheckResult drug = null;
         if (productId != null) {
             drug = safe(() -> drugs.check(productId), null, "drug check");
+            if (drug != null && drug.product() == null) drug = which.how() == DrugResolver.How.NAMED ? drug : null;
             if (drug != null) sink.emit("drug_check", drug);
         }
 
@@ -226,9 +229,13 @@ public class ChatOrchestrator implements ChatEngine {
         sink.emit("citations", retrieved);
 
         // e. prompt
-        List<Fact> facts = safe(records::facts, List.<Fact>of(), "facts");
         GlucoseReading reading = latestGlucose();
         String system = buildGroundedSystem(facts, reading, drug, retrieved);
+        if (which != null && which.how() == DrugResolver.How.PAIN_OPTIONS) system += "\n\n" + DrugResolver.optionsSection(which.options());
+        if (which != null && (which.how() == DrugResolver.How.AI || which.how() == DrugResolver.How.TYPO)
+                && drug != null && drug.product() != null) {
+            system += "\n\n## ПРЕПОЗНАЕН ЛЕК\n" + DrugResolver.aiNote(drug);
+        }
         if (overview) system += OVERVIEW_TASK;
         List<LlmMessage> msgs = new ArrayList<>(memory.history(convId));
         msgs.add(LlmMessage.user(message));
@@ -283,6 +290,29 @@ public class ChatOrchestrator implements ChatEngine {
                 res.provider(), res.model(), res.fallback(), latency);
         memory.append(convId, message, text, answer);
         return answer;
+    }
+
+    /**
+     * Named drug (graph match) → that drug. "Which pills for a headache?" → every pain reliever checked, the card shows
+     * the riskiest. A medicine word without a known name → the INTENT model picks from the catalogue (skipped in a
+     * model-eval run, so the eval measures one provider). Null when no medicine is in question.
+     */
+    private DrugResolver.Resolution resolveDrug(String message, List<Fact> facts, String fp) {
+        String named = safe(() -> drugs.detectMention(message), Optional.<String>empty(), "drug mention").orElse(null);
+        if (named != null) return DrugResolver.Resolution.named(named);
+        if (DrugResolver.asksForPainRelief(message)) {
+            List<DrugCheckResult> options = safe(() -> DrugResolver.painOptions(drugs), List.<DrugCheckResult>of(), "pain options");
+            if (!options.isEmpty()) {
+                return new DrugResolver.Resolution(options.getFirst().product().id(), DrugResolver.How.PAIN_OPTIONS, options);
+            }
+        }
+        Optional<String> typo = safe(() -> DrugResolver.typoPick(drugs, message), Optional.<String>empty(), "typo match");
+        if (typo.isPresent()) return new DrugResolver.Resolution(typo.get(), DrugResolver.How.TYPO, List.of());
+        if (fp == null && DrugResolver.mentionsAMedicine(message)) {
+            Optional<String> picked = DrugResolver.aiPick(router, drugs, facts, message);
+            if (picked.isPresent()) return new DrugResolver.Resolution(picked.get(), DrugResolver.How.AI, List.of());
+        }
+        return null;
     }
 
     /**

@@ -121,6 +121,16 @@ facts and document excerpts are rebuilt fresh every turn and never come from his
 replicas. A missing or malformed `conversationId` (not `[A-Za-z0-9_-]{1,64}`) starts a new conversation. Baseline mode has no memory.
 If the database is unreachable, an in-process copy is used. Demo reset clears all conversations.
 
+**Which drug (grounded), in order:**
+1. A brand, alias or ingredient named in the graph.
+2. "Which pills for a headache/fever?": every over-the-counter pain reliever is checked; `drug_check` carries the riskiest
+   one and the prompt gets every verdict.
+3. A typo within edit distance 1–2 of exactly one brand ("нурофн" → Нурофен).
+4. Only then the `intent` route model, given the closed catalogue and the patient's therapy, returns
+   `{"id": "<catalogue id>"|"none"}`. An id outside the catalogue is ignored, and colour or shape alone is never enough.
+
+In every case the rules decide the verdict, and for 3–4 the answer starts "Претпоставувам дека мислите на …".
+
 **Retrieval rules (grounded):** questions about the latest results (`последен`, `најнов` …) always cite the record's newest lab
 panel first. A photographed scan never counts as a lab panel. An answer may cite only retrieved documents or the patient's own
 record documents (seed), never an upload that was not retrieved. Uploads are marked in the prompt as "прикачен од пациентот".

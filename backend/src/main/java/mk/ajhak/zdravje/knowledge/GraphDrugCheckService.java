@@ -121,6 +121,11 @@ public class GraphDrugCheckService implements DrugCheckService {
     }
 
     @Override
+    public List<ProductHit> catalogue() {
+        return graph.products().stream().map(p -> new ProductHit(p.id(), p.brand(), p.form())).toList();
+    }
+
+    @Override
     public DrugCheckResult check(String query) {
         String q = query == null ? "" : query.trim();
         Optional<Product> product = resolve(q);
