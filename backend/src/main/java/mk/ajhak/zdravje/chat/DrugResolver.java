@@ -75,10 +75,12 @@ final class DrugResolver {
         return Intents.any(t, PAIN) && medicine;
     }
 
-    /** Talks about a medicine ("апчето", "лекот") or taking something ("да пијам нурофн?") without a known name. */
+    /**
+     * Talks about a medicine ("апчето", "лекот") without a name the graph or the typo match recognised. Take-verbs
+     * alone ("колку вода смеам да пијам?") never ask the model: no extra call, and no wait if the model is down.
+     */
     static boolean mentionsAMedicine(String message) {
-        String t = Intents.norm(message);
-        return Intents.any(t, MEDICINE) || Intents.any(t, TAKE);
+        return Intents.any(Intents.norm(message), MEDICINE);
     }
 
     /** Every pain reliever checked against the record, riskiest first (avoid → caution → ok). */

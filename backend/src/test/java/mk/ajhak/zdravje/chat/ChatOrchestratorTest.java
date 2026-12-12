@@ -197,6 +197,8 @@ class ChatOrchestratorTest {
         assertFalse(DrugResolver.asksForPainRelief("Болка во градите, кое апче?"));
         assertFalse(DrugResolver.asksForPainRelief("Дали главоболката е од притисокот?"));
         assertTrue(DrugResolver.asksForPainRelief("Што да земам против главоболка?"));
+        assertFalse(DrugResolver.mentionsAMedicine("Колку вода смеам да пијам?"), "no model call for a lifestyle question");
+        assertTrue(DrugResolver.mentionsAMedicine("Може ли апчето за шеќер навечер?"));
     }
 
     @Test

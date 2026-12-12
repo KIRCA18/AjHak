@@ -209,7 +209,10 @@ public class ChatOrchestrator implements ChatEngine {
         List<Fact> facts = safe(records::facts, List.<Fact>of(), "facts");
         DrugResolver.Resolution which = resolveDrug(message, facts, fp);
         String productId = which == null ? null : which.productId();
-        String intent = Intents.classify(message, productId != null);
+        // "which pills for a headache?" is a symptom question: the UI shows the card AND the full answer (safer option
+        // included), instead of collapsing the explanation as it does for "can I take X?"
+        String intent = which != null && which.how() == DrugResolver.How.PAIN_OPTIONS ? "symptom"
+                : Intents.classify(message, productId != null);
         String provider = fp != null ? fp : safe(() -> router.providerFor(Route.CHAT), "unknown", "provider lookup");
         sink.emit("meta", meta(convId, messageId, "grounded", provider, modelOf(Route.CHAT, fp), intent));
 
