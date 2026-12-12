@@ -1,5 +1,6 @@
 package mk.ajhak.zdravje.journal;
 
+import mk.ajhak.zdravje.ai.OcrService;
 import mk.ajhak.zdravje.ai.SpeechToTextService;
 import mk.ajhak.zdravje.alerts.AlertService;
 import mk.ajhak.zdravje.api.EmergencyPayload;
@@ -40,6 +41,9 @@ public class JournalService {
     public record Result(JournalEntry entry, EmergencyPayload emergency) {}
     public record VoiceResult(String transcript, JournalEntry entry, EmergencyPayload emergency) {}
 
+    /** What OCR saw in a photo, for the patient to check before saving. */
+    public record PhotoReading(String text, JournalEntry.Measurements measurements) {}
+
     private final JournalRepository repo;
     private final JournalSeedLoader seed;
     private final UploadStore uploads;
@@ -47,11 +51,13 @@ public class JournalService {
     private final ObjectProvider<AlertService> alerts;
     private final ObjectProvider<EventBus> bus;
     private final ObjectProvider<SpeechToTextService> stt;
+    private final ObjectProvider<OcrService> ocr;
     private final AtomicLong version = new AtomicLong();
 
     public JournalService(JournalRepository repo, JournalSeedLoader seed, UploadStore uploads,
                           ObjectProvider<RedFlagDetector> redFlags, ObjectProvider<AlertService> alerts,
-                          ObjectProvider<EventBus> bus, ObjectProvider<SpeechToTextService> stt) {
+                          ObjectProvider<EventBus> bus, ObjectProvider<SpeechToTextService> stt,
+                          ObjectProvider<OcrService> ocr) {
         this.repo = repo;
         this.seed = seed;
         this.uploads = uploads;
@@ -59,6 +65,7 @@ public class JournalService {
         this.alerts = alerts;
         this.bus = bus;
         this.stt = stt;
+        this.ocr = ocr;
     }
 
     /** Seeds on startup when the table is empty or holds only (possibly stale-dated) seed rows. */
@@ -120,15 +127,57 @@ public class JournalService {
         return new VoiceResult(transcript.trim(), r.entry(), r.emergency());
     }
 
-    public Result addPhoto(byte[] image, String contentType, String caption, String kind) {
+    /** Reads a photo without saving anything. */
+    public PhotoReading readPhoto(byte[] image, String contentType) {
+        String ext = checkImage(image, contentType);
+        String text = ocrText(image, ext, contentType);
+        return new PhotoReading(text, PhotoMeasurements.read(text, null));
+    }
+
+    private static String checkImage(byte[] image, String contentType) {
         if (image == null || image.length == 0) throw bad("Фотографијата е празна.");
         if (image.length > UploadStore.MAX_IMAGE_BYTES) throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "Фотографијата е преголема (најмногу 10 MB).");
         String ext = UploadStore.imageExt(image, contentType);
         if (ext == null) throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Форматот на сликата не е поддржан (JPG, PNG, WEBP).");
+        return ext;
+    }
+
+    /**
+     * @param reviewed values the patient saw and confirmed in the form; null means "read them from the photo"
+     * @param readText OCR text from an earlier {@link #readPhoto}; null means "run OCR now"
+     */
+    public Result addPhoto(byte[] image, String contentType, String caption, String kind,
+                           JournalEntry.Measurements reviewed, String readText) {
+        String ext = checkImage(image, contentType);
         String k = normalizeKind(kind == null || kind.isBlank() ? "meal" : kind);
-        String text = caption == null || caption.isBlank() ? defaultCaption(k) : caption.trim();
+        String seen = readText == null ? ocrText(image, ext, contentType) : limit(readText);
+        JournalEntry.Measurements m = reviewed != null ? reviewed : PhotoMeasurements.read(seen, caption);
+        validate(m);
+        // a photo of a monitor is a measurement, whatever kind was preselected
+        if (reviewed == null && !PhotoMeasurements.isEmpty(m)) k = "measurement";
         String url = store(image, ext);
-        return add(k, text, "photo", List.of(new JournalEntry.Attachment(url, "image")), null);
+        String text = caption == null || caption.isBlank() ? defaultCaption(k) : caption.trim();
+        return add(k, text, "photo", List.of(new JournalEntry.Attachment(url, "image", seen)), m);
+    }
+
+    /** OCR text of the photo, or null. The photo is saved even when OCR is unavailable or fails. */
+    private String ocrText(byte[] image, String ext, String contentType) {
+        OcrService o = ocr.getIfAvailable();
+        if (o == null || !o.available()) return null;
+        try {
+            String raw = o.readDevice(image, "journal." + ext, contentType);
+            if (raw == null) return null;
+            return limit(PhotoMeasurements.plain(raw));
+        } catch (Exception e) {
+            log.warn("Photo OCR failed: {}", e.toString());
+            return null;
+        }
+    }
+
+    private static String limit(String text) {
+        String t = text.strip();
+        if (t.isEmpty()) return null;
+        return t.length() > MAX_TEXT ? t.substring(0, MAX_TEXT) : t;
     }
 
     // ---------------------------------------------------------------------------------------------------------

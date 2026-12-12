@@ -24,6 +24,12 @@ function Entry({ e }: { e: JournalEntry }) {
             {parts.map(p => <li key={p} className="rounded-[var(--radius-stamp)] bg-sheet px-2 py-0.5 text-sm tabular text-ink">{p}</li>)}
           </ul>
         )}
+        {parts.length === 0 && images.map(a => a.text && (
+          <details key={a.url} className="mt-1.5 text-sm">
+            <summary className="cursor-pointer font-medium text-stamp">Прочитано од фотографијата</summary>
+            <p className="mt-1 whitespace-pre-line break-words text-ink-soft">{a.text}</p>
+          </details>
+        ))}
         {images.length > 0 && (
           <div className="mt-2 flex gap-2">
             {images.map(a => (

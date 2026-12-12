@@ -11,7 +11,7 @@ interface JournalApi {
   reload: () => void
   add: (kind: JournalKind, text: string, m?: Partial<Measurements>) => Promise<JournalEntry>
   addVoice: (audio: Blob, kind: JournalKind) => Promise<{ entry: JournalEntry; transcript: string }>
-  addPhoto: (file: File, caption: string, kind: JournalKind) => Promise<JournalEntry>
+  addPhoto: (file: File, caption: string, kind: JournalKind, m: Partial<Measurements>, ocrText?: string | null) => Promise<JournalEntry>
 }
 
 const Ctx = createContext<JournalApi | null>(null)
@@ -57,8 +57,8 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     handle(r.entry, r.emergency)
     return { entry: r.entry, transcript: r.transcript }
   }, [handle])
-  const addPhoto = useCallback(async (file: File, caption: string, kind: JournalKind) => {
-    const r = await api.addJournalPhoto(file, caption, kind)
+  const addPhoto = useCallback(async (file: File, caption: string, kind: JournalKind, m: Partial<Measurements>, ocrText?: string | null) => {
+    const r = await api.addJournalPhoto(file, caption, kind, m, ocrText)
     handle(r.entry, r.emergency)
     return r.entry
   }, [handle])
